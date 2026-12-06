@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
-  "contentVersion": "0.0.6",
-  "updatedAt": "2026-12-06T11:56:16Z",
+  "contentVersion": "0.0.7",
+  "updatedAt": "2026-12-06T20:32:43Z",
   "appFeatureAvailability": {
     "version": "1.0.0",
     "file": "app_config/feature-availability.json",
@@ -13,11 +13,11 @@
   },
   "emergencyRevocations": [],
   "minimumAppVersion": "0.63.6",
-  "downloadSizeBytes": 3198886,
+  "downloadSizeBytes": 3226031,
   "references": {
     "file": "references/references.json",
-    "sha256": "10bd307ecd4d74832b2aac7682ad5d08cc2d6d966346fb57a59dc7a695b518da",
-    "sizeBytes": 6652
+    "sha256": "a21b2b74d0acf933712835c9f28d5279c8e345cbd5214740eddab70533a3d7ef",
+    "sizeBytes": 6224
   },
   "assessmentCategories": {
     "file": "categories/assessment-categories.json",
@@ -103,7 +103,56 @@
     }
   ],
   "medications": [],
-  "prescribing": [],
+  "prescribing": [
+    {
+      "id": "primary-care-acute-otitis-externa",
+      "title": "Acute Otitis Externa",
+      "version": "0.1.0",
+      "file": "prescribing/primary-care/primary-care-acute-otitis-externa.json",
+      "schema": "schema/prescribing-schema.json",
+      "sha256": "c0180154d8e432cc87f2b5aa1edf86b359a71eafedb3651396e1b268c0a2e757",
+      "schemaSha256": "27935e7331abb51ed1fe23541861b3904b5fb08608112bab81a925d837dbe1f3",
+      "sizeBytes": 3630,
+      "schemaSizeBytes": 11645,
+      "attachmentsSizeBytes": 0
+    },
+    {
+      "id": "primary-care-acute-prostatitis",
+      "title": "Acute Prostatitis",
+      "version": "0.1.0",
+      "file": "prescribing/primary-care/primary-care-acute-prostatitis.json",
+      "schema": "schema/prescribing-schema.json",
+      "sha256": "407fccff1c6153a8d5291857e547658f45aebe098ec6027289364e754799635e",
+      "schemaSha256": "27935e7331abb51ed1fe23541861b3904b5fb08608112bab81a925d837dbe1f3",
+      "sizeBytes": 2934,
+      "schemaSizeBytes": 11645,
+      "attachmentsSizeBytes": 0
+    },
+    {
+      "id": "primary-care-pyelonephritis-children",
+      "title": "Pyelonephritis – Children",
+      "version": "0.1.0",
+      "file": "prescribing/primary-care/primary-care-pyelonephritis-children.json",
+      "schema": "schema/prescribing-schema.json",
+      "sha256": "ade466f25f6b353716324c6244abeee0078a04bcdcc21988a8bc7ac545756784",
+      "schemaSha256": "27935e7331abb51ed1fe23541861b3904b5fb08608112bab81a925d837dbe1f3",
+      "sizeBytes": 3584,
+      "schemaSizeBytes": 11645,
+      "attachmentsSizeBytes": 0
+    },
+    {
+      "id": "primary-care-sore-throat-acute",
+      "title": "Sore Throat (acute)",
+      "version": "0.1.0",
+      "file": "prescribing/primary-care/primary-care-sore-throat-acute.json",
+      "schema": "schema/prescribing-schema.json",
+      "sha256": "d664f5bfe234c644edcbb04cf0fc0ff4a3c433dc55f5cdcf6819d560ac9f0344",
+      "schemaSha256": "27935e7331abb51ed1fe23541861b3904b5fb08608112bab81a925d837dbe1f3",
+      "sizeBytes": 5780,
+      "schemaSizeBytes": 11645,
+      "attachmentsSizeBytes": 0
+    }
+  ],
   "procedures": [],
   "sharedLearning": [],
   "clinicalNotices": []
