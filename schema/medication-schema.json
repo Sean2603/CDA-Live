@@ -281,6 +281,12 @@
         "prescribingChoiceLabel": {
           "type": "string",
           "minLength": 1
+        },
+        "qualifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Optional clinician-authored qualifier shown above this regimen, for example an eligibility condition."
         }
       }
     },

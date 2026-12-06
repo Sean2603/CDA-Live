@@ -188,6 +188,12 @@
             "string",
             "null"
           ]
+        },
+        "qualifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Optional clinician-authored qualifier shown above this component, for example an eligibility condition for an alternative."
         }
       }
     },

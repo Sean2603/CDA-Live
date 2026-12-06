@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-06 — Optional medication regimen qualifier (schema)
+
+- `schema/medication-schema.json`: `indicationRegimen` gains an optional `qualifier` string (1-200 characters), a clinician-authored line shown above the regimen, for example an eligibility condition. Not required; `additionalProperties` stays false.
+- `tool/validate_content.py`: the medication indication regimen check refuses a whitespace-only qualifier or one over 200 characters (trimmed), the same rule as the prescribing component qualifier.
+- Cross-repo: CDM (`src/lib/content-validation.ts`) and the Clinical Decision App (`clinical_content_validator.dart` and its models) ship matching changes; the field is optional and additive, so content using it must not be published before both have shipped.
+- Content and `manifest.json` unchanged.
+- Not committed.
+- Bumped CDA from `0.1.0` to `0.2.0`.
+
+## 2026-12-06 — Optional component qualifier (schema)
+
+- `schema/prescribing-schema.json`: `medicationComponent` gains an optional `qualifier` string (1-200 characters), a clinician-authored line shown above the component, for example an eligibility condition for an alternative. Not required; `additionalProperties` stays false.
+- `tool/validate_content.py`: `prescribing_regimen_errors` refuses a whitespace-only qualifier or one over 200 characters (trimmed).
+- Cross-repo: CDM (`src/lib/content-validation.ts`) and the Clinical Decision App (`clinical_content_validator.dart` and its models) must ship their matching changes first, or in the same release, because the field is optional and additive; content using `qualifier` must not be published before both have shipped.
+- Content and `manifest.json` unchanged.
+- Not committed.
+- Bumped CDA from `0.0.4` to `0.1.0`.
+
 ## 2026-12-06 — Contract rules moved to a rules file (tooling)
 
 - `CLAUDE.md`: the contract rules section now points to `.claude/rules/schema-contract.md`, which holds the same five rules. The working agreements in `CLAUDE.md` are unchanged in meaning.

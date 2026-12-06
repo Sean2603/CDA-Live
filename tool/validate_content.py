@@ -550,6 +550,10 @@ def prescribing_regimen_errors(path: Path, value: dict, errors: list[str]) -> No
             else:
                 labels[key] = index
         components = regimen.get("components",[])
+        for c_index, component in enumerate(components if isinstance(components,list) else []):
+            qualifier = component.get("qualifier") if isinstance(component,dict) else None
+            if isinstance(qualifier,str) and (not qualifier.strip() or len(qualifier.strip()) > 200):
+                errors.append(f"{label}: regimens[{index}].components[{c_index}].qualifier must be 1-200 characters and not whitespace only.")
         if isinstance(components,list) and len(components) > 1 and "relationship" not in regimen:
             errors.append(f"{label}: regimens[{index}] has {len(components)} components and must state relationship (AND or OR) explicitly.")
 
@@ -574,6 +578,9 @@ def validate_cross_links(documents_by_kind: dict[str,dict[str,dict]], errors: li
     for medication_id,medication in medications.items():
         for indication in medication.get("indications",[]):
             for regimen in indication.get("regimens",[]):
+                qualifier = regimen.get("qualifier")
+                if isinstance(qualifier,str) and (not qualifier.strip() or len(qualifier.strip()) > 200):
+                    errors.append(f"medications/{medication_id}: indication regimen qualifier must be 1-200 characters and not whitespace only.")
                 pathway_id = regimen.get("prescribingPathwayId")
                 choice_label = regimen.get("prescribingChoiceLabel")
                 if not pathway_id or not choice_label:
