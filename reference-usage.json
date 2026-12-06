@@ -2,192 +2,69 @@
   "generated": true,
   "references": [
     {
-      "referenceId": "BGS-CGA",
-      "usedBy": []
+      "referenceId": "CENTOR-1981",
+      "usedBy": [
+        {
+          "type": "scoring-tool",
+          "id": "centor-criteria",
+          "title": "Centor criteria"
+        }
+      ]
     },
     {
-      "referenceId": "NICE-BITES-HUMAN-ANIMAL",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-CG103",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-CG147",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-CG174",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-CG27",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-CKS-CONJUNCTIVITIS",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-CKS-DENTAL-ABSCESS",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG106",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG109",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG111",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG114",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG127",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG128",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG136",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG141",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG143",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG148",
-      "usedBy": []
+      "referenceId": "FEVERPAIN-PRISM-2013",
+      "usedBy": [
+        {
+          "type": "scoring-tool",
+          "id": "feverpain",
+          "title": "FeverPAIN"
+        }
+      ]
     },
     {
       "referenceId": "NICE-NG158",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG180",
-      "usedBy": []
+      "usedBy": [
+        {
+          "type": "scoring-tool",
+          "id": "perc-rule",
+          "title": "PERC rule"
+        }
+      ]
     },
     {
       "referenceId": "NICE-NG185",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG19",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG219",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG232",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG234",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG249",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG250",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG41",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG5",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG51",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG56",
-      "usedBy": []
-    },
-    {
-      "referenceId": "NICE-NG59",
-      "usedBy": []
+      "usedBy": [
+        {
+          "type": "blood-panel",
+          "id": "lipid-profile",
+          "title": "Lipid profile"
+        }
+      ]
     },
     {
       "referenceId": "NICE-NG84",
-      "usedBy": []
+      "usedBy": [
+        {
+          "type": "scoring-tool",
+          "id": "centor-criteria",
+          "title": "Centor criteria"
+        },
+        {
+          "type": "scoring-tool",
+          "id": "feverpain",
+          "title": "FeverPAIN"
+        }
+      ]
     },
     {
-      "referenceId": "NICE-NG91",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-amoxicillin",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-cefalexin",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-chloramphenicol",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-ciprofloxacin",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-co-amoxiclav",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-doxycycline",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-fosfomycin",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-fusidic-acid",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-metronidazole",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-nitrofurantoin",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-phenoxymethylpenicillin",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-pivmecillinam",
-      "usedBy": []
-    },
-    {
-      "referenceId": "bnf-trimethoprim",
-      "usedBy": []
+      "referenceId": "PERC-KLINE-2008",
+      "usedBy": [
+        {
+          "type": "scoring-tool",
+          "id": "perc-rule",
+          "title": "PERC rule"
+        }
+      ]
     }
   ]
 }

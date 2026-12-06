@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -13,7 +14,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 ATTACHMENT_TOKEN_RE = re.compile(r"\{\{attachment:([^}|]+)(?:\|([^}]+))?\}\}")
 IMAGE_TOKEN_RE = re.compile(r"\{\{image:([^}|]+)(?:\|([^}]+))?\}\}")
-NO_DEFINITION_RE = re.compile(r"\{\{no-definition:([^}]+)\}\}")
 STABLE_ID_RE = re.compile(r"(?<![A-Za-z0-9_])@([a-z0-9][a-z0-9_-]*)")
 
 COLLECTIONS = {
@@ -62,20 +62,12 @@ def validate_app_feature_availability(errors: list[str]) -> dict | None:
         if isinstance(state, str) and state not in APP_FEATURE_STATES:
             errors.append(f"{FEATURE_AVAILABILITY_PATH}:features[{index}]: invalid state {state}.")
     missing = sorted(KNOWN_APP_FEATURE_IDS - seen)
-    legacy_feature_set = KNOWN_APP_FEATURE_IDS - {"procedures"}
-    legacy_missing_procedures = missing == ["procedures"] and seen == legacy_feature_set
-    if missing and not legacy_missing_procedures:
+    if missing:
         errors.append(f"{FEATURE_AVAILABILITY_PATH}: missing required feature ids: {', '.join(missing)}.")
     extra = sorted(seen - KNOWN_APP_FEATURE_IDS)
     if extra:
         errors.append(f"{FEATURE_AVAILABILITY_PATH}: unknown feature ids: {', '.join(extra)}.")
     return document
-
-IMAGE_KIND_FOLDERS = {
-    "assessment":"assessments","guideline":"guidelines","procedure":"procedures","scoring-tool":"scoring_tools",
-    "blood-panel":"blood_panels","medication":"medications","prescribing":"prescribing","shared-learning":"shared_learning",
-    "clinical-notice":"clinical_notices",
-}
 
 def load_json(path: Path, errors: list[str]) -> dict | None:
     try:
@@ -134,7 +126,6 @@ def _validate_attachments(kind: str, value: dict, source_path: Path,
     attachments = value.get("attachments",[])
     if not isinstance(attachments,list):
         return
-    expected_folder = IMAGE_KIND_FOLDERS.get(kind)
     seen_ids = set()
     allowed_extensions = {".png",".jpg",".jpeg",".webp",".pdf",".docx",".xlsx",".csv",".pptx",".txt",".md"}
     for index, attachment in enumerate(attachments):
@@ -157,8 +148,9 @@ def _validate_attachments(kind: str, value: dict, source_path: Path,
         if len(parts) < 3 or parts[0] != "attachments":
             errors.append(f"{prefix}: attachment path must start with attachments/.")
             continue
-        if expected_folder and parts[1] != expected_folder:
-            errors.append(f"{prefix}: attachment path must use attachments/{expected_folder}/ for {kind} content.")
+        # CDM stores attachments under a category folder (attachments/<category>/...) or the content-kind folder.
+        if not re.fullmatch(r"[a-z0-9_-]+", parts[1]):
+            errors.append(f"{prefix}: attachment folder must be a lowercase category or content-kind folder name (letters, digits, - or _), got {parts[1]!r}.")
         attachment_path = ROOT / normalized
         if attachment_path.suffix.lower() not in allowed_extensions:
             errors.append(f"{prefix}: unsupported attachment extension {attachment_path.suffix}.")
@@ -206,7 +198,7 @@ def _walk_strings(item, item_path="content"):
                 yield from _walk_strings(child,f"{item_path}.{key}")
 
 def _validate_inline_tokens(value: dict, source_path: Path, attachments_by_id: dict[str,dict],
-                            stable_ids: set[str], glossary_terms: set[str], errors: list[str],
+                            stable_ids: set[str], errors: list[str],
                             allow_image_tokens: bool = False) -> None:
     inline_image_ids: set[str] = set()
     for _, text in _walk_strings(value):
@@ -233,10 +225,6 @@ def _validate_inline_tokens(value: dict, source_path: Path, attachments_by_id: d
                 errors.append(f"{source_path}:{item_path}: image token '{attachment_id}' does not resolve to an attachment on this content item.")
             elif attachment.get("type") != "image":
                 errors.append(f"{source_path}:{item_path}: image token '{attachment_id}' must reference an attachment with type 'image'.")
-        for match in NO_DEFINITION_RE.finditer(text):
-            token = match.group(1).strip().casefold()
-            if token not in glossary_terms:
-                errors.append(f"{source_path}:{item_path}: no-definition token '{match.group(1).strip()}' does not resolve to the governed glossary.")
         for match in STABLE_ID_RE.finditer(text):
             stable_id = match.group(1)
             if stable_id not in stable_ids:
@@ -340,6 +328,113 @@ def _validate_scoring_escalations(value: dict, source_path: Path, errors: list[s
         if unknown:
             errors.append(f"{source_path}:escalations[{index}]: result IDs {', '.join(unknown)} do not resolve to a result on this scoring tool.")
 
+# --- Publication gates (mirror the app's ClinicalContentValidator; they only reject more content) ---
+RFC3339_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?([Zz]|[+-](\d{2}):(\d{2}))\Z", re.ASCII)
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}\Z", re.ASCII)
+
+def parse_rfc3339(value) -> datetime | None:
+    """Real RFC 3339 date-time (calendar-checked, offset required) or None. FormatChecker passes date-time silently without extra packages."""
+    match = RFC3339_RE.match(value) if isinstance(value, str) else None
+    if not match:
+        return None
+    year, month, day, hour, minute, second = (int(match.group(i)) for i in range(1, 7))
+    offset = timedelta()
+    if match.group(7) not in ("Z", "z"):
+        off_h, off_m = int(match.group(8)), int(match.group(9))
+        if off_h > 23 or off_m > 59:
+            return None
+        offset = timedelta(hours=off_h, minutes=off_m) * (-1 if match.group(7)[0] == "-" else 1)
+    try:
+        # shortcut: leap second :60 is rejected, revisit if a source ever emits one.
+        return datetime(year, month, day, hour, minute, second) - offset
+    except ValueError:
+        return None
+
+def is_calendar_date(value) -> bool:
+    if not isinstance(value, str) or not DATE_RE.match(value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+_FORMAT_FIELDS: dict[Path, dict[str, str]] = {}
+
+def schema_format_fields(schema_path: Path) -> dict[str, str]:
+    """Property name -> 'date' / 'date-time' for every such property anywhere in the schema (nested and $defs included)."""
+    if schema_path not in _FORMAT_FIELDS:
+        found: dict[str, str] = {}
+        def walk(node):
+            if isinstance(node, dict):
+                for name, sub in (node.get("properties") or {}).items():
+                    if isinstance(sub, dict) and sub.get("format") in ("date", "date-time"):
+                        found[name] = sub["format"]
+                for child in node.values():
+                    walk(child)
+            elif isinstance(node, list):
+                for child in node:
+                    walk(child)
+        walk(json.loads(schema_path.read_text(encoding="utf-8")))
+        _FORMAT_FIELDS[schema_path] = found
+    return _FORMAT_FIELDS[schema_path]
+
+def validate_date_fields(value, schema_path: Path, label, errors: list[str], path: str = "") -> None:
+    fields = schema_format_fields(schema_path)
+    if isinstance(value, dict):
+        for key, child in value.items():
+            here = f"{path}.{key}" if path else key
+            fmt = fields.get(key)
+            if isinstance(child, str) and fmt:
+                ok = parse_rfc3339(child) is not None if fmt == "date-time" else is_calendar_date(child)
+                if not ok:
+                    errors.append(f"{label}:{here}: {child!r} is not a real {'RFC 3339 date-time' if fmt == 'date-time' else 'calendar date (YYYY-MM-DD)'}.")
+            else:
+                validate_date_fields(child, schema_path, label, errors, here)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            validate_date_fields(child, schema_path, label, errors, f"{path}[{index}]")
+
+def validate_result_bands(value: dict, source_path, errors: list[str]) -> None:
+    """Mirrors ClinicalContentValidator._validateResultBandCoverage in the app."""
+    sets = [value.get("results", [])] + [m.get("results", []) for m in value.get("alternateModes", []) if isinstance(m, dict)]
+    reject_overlap = not value.get("escalations")
+    for bands in sets:
+        bands = [b for b in bands if isinstance(b, dict)
+                 and isinstance(b.get("minimumScore"), (int, float)) and isinstance(b.get("maximumScore"), (int, float))]
+        decimals = 0
+        for band in bands:
+            for bound in (band["minimumScore"], band["maximumScore"]):
+                text = str(bound)
+                dot = text.find(".")
+                if dot >= 0 and not text.endswith(".0"):
+                    decimals = max(decimals, len(text) - dot - 1)
+        step = 10.0 ** -decimals
+        tolerance = step / 1000
+        covered = None
+        for band in sorted(bands, key=lambda b: b["minimumScore"]):
+            if covered is not None:
+                if reject_overlap and band["minimumScore"] <= covered + tolerance:
+                    errors.append(f"{source_path}: result band {band.get('id')} overlaps the previous band (scores up to {covered} are already covered).")
+                if band["minimumScore"] > covered + step + tolerance:
+                    errors.append(f"{source_path}: result bands leave a gap before {band.get('id')} (scores up to {covered} are covered).")
+            if covered is None or band["maximumScore"] > covered:
+                covered = band["maximumScore"]
+
+def validate_notice_gates(notice: dict, notices_path, documents_by_kind: dict[str, dict], errors: list[str]) -> None:
+    label = f"{notices_path}:notice {notice.get('id')!r}"
+    start, end = parse_rfc3339(notice.get("effectiveFrom")), parse_rfc3339(notice.get("expiresOn"))
+    if start and end and end < start:
+        errors.append(f"{label}: expiresOn is before effectiveFrom.")
+    kind = notice.get("affectedContentType")
+    if kind is not None:
+        target = notice.get("affectedContentId")
+        if not isinstance(target, str) or not target:
+            errors.append(f"{label}: affectedContentId is required when affectedContentType is set.")
+        elif target not in documents_by_kind.get(kind, {}):
+            errors.append(f"{label}: affectedContentId {target!r} does not match a published {kind}.")
+
+
 CARE_SETTING_FOLDERS = {"primary-care", "bhsct", "nhsct", "sehsct", "shsct", "whsct"}
 CARE_SETTING_DEFAULT = "primary-care"
 CONDITION_ID_PATTERN = re.compile(r"^[a-z0-9_-]+$")
@@ -385,6 +480,7 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
             continue
         if recursive and isinstance(value, dict):
             prescribing_folder_errors(path, value, directory, errors)
+            prescribing_regimen_errors(path, value, errors)
         item_id = value.get("id")
         if not isinstance(item_id,str) or not item_id:
             errors.append(f"{path}: missing valid id.")
@@ -396,6 +492,9 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
             location = ".".join(str(part) for part in validation_error.absolute_path)
             suffix = f":{location}" if location else ""
             errors.append(f"{path}{suffix}: {validation_error.message}")
+        validate_date_fields(value,settings["schema"],path,errors)
+        if kind == "procedure" and value.get("status") == "draft":
+            errors.append(f"{path}: draft procedures must not be published.")
         if kind == "assessment":
             category_ids = value.get("categoryIds",["uncategorised"])
             unknown = sorted(set(category_ids)-known_category_ids)
@@ -408,6 +507,7 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
         if kind == "scoring-tool":
             _validate_scoring_escalations(value,path,errors)
             _validate_scoring_active_when(value,path,errors)
+            validate_result_bands(value,path,errors)
         missing = sorted(document_reference_ids(kind,value)-known_reference_ids)
         if missing:
             errors.append(f"{path}: unknown reference IDs: {', '.join(missing)}.")
@@ -428,49 +528,49 @@ def validate_assessment_categories(errors: list[str]) -> set[str]:
         errors.append("Assessment categories must include uncategorised.")
     return {item for item in ids if isinstance(item,str)}
 
-def validate_glossary(known_reference_ids: set[str], errors: list[str]):
-    path = ROOT/"glossary"/"glossary.json"
-    schema_path = ROOT/"schema"/"glossary-schema.json"
-    document = load_json(path,errors)
-    schema = load_json(schema_path,errors)
-    if document is None or schema is None:
-        return None,set()
-    validator = Draft202012Validator(schema,format_checker=FormatChecker())
-    for error in sorted(validator.iter_errors(document),key=lambda item:[str(part) for part in item.absolute_path]):
-        location = ".".join(str(part) for part in error.absolute_path)
-        suffix = f":{location}" if location else ""
-        errors.append(f"{path}{suffix}: {error.message}")
-    ids = []
-    terms = set()
-    for entry in document.get("entries",[]):
-        if not isinstance(entry,dict):
+def prescribing_regimen_errors(path: Path, value: dict, errors: list[str]) -> None:
+    """Pathway regimens: unique ranks and labels, and an explicit relationship when a choice has several medicines."""
+    label = path.relative_to(ROOT).as_posix()
+    ranks: dict[int,int] = {}
+    labels: dict[str,int] = {}
+    for index, regimen in enumerate(value.get("regimens",[])):
+        if not isinstance(regimen,dict):
             continue
-        entry_id = entry.get("id")
-        if isinstance(entry_id,str):
-            ids.append(entry_id)
-            terms.add(entry_id.casefold())
-        term = entry.get("term")
-        if isinstance(term,str):
-            terms.add(term.strip().casefold())
-        for alias in entry.get("aliases",[]):
-            if isinstance(alias,str) and alias.strip():
-                terms.add(alias.strip().casefold())
-        missing_refs = sorted(set(entry.get("referenceIds",[]))-known_reference_ids)
-        if missing_refs:
-            errors.append(f"{path}: glossary entry {entry_id!r} has unknown reference IDs: {', '.join(missing_refs)}.")
-    if len(ids) != len(set(ids)):
-        errors.append(f"{path}: duplicate glossary entry IDs exist.")
-    return document,terms
+        rank = regimen.get("rank")
+        if isinstance(rank,int) and not isinstance(rank,bool):
+            if rank in ranks:
+                errors.append(f"{label}: regimens[{index}].rank {rank} is already used by regimens[{ranks[rank]}]; ranks must be unique.")
+            else:
+                ranks[rank] = index
+        text = regimen.get("label")
+        if isinstance(text,str) and text.strip():
+            key = text.strip()
+            if key in labels:
+                errors.append(f"{label}: regimens[{index}].label {key!r} duplicates regimens[{labels[key]}]; labels must be unique so medicines link to one choice.")
+            else:
+                labels[key] = index
+        components = regimen.get("components",[])
+        if isinstance(components,list) and len(components) > 1 and "relationship" not in regimen:
+            errors.append(f"{label}: regimens[{index}] has {len(components)} components and must state relationship (AND or OR) explicitly.")
 
 def validate_cross_links(documents_by_kind: dict[str,dict[str,dict]], errors: list[str]) -> None:
     medications = documents_by_kind["medication"]
     prescribing = documents_by_kind["prescribing"]
+    pending_backlinks: list[tuple[str,str,str]] = []
     for pathway_id,pathway in prescribing.items():
         for regimen in pathway.get("regimens",[]):
             for component in regimen.get("components",[]):
                 medication_id = component.get("medicationId")
-                if medication_id and medication_id not in medications:
+                if not medication_id:
+                    continue
+                medication = medications.get(medication_id)
+                if medication is None:
                     errors.append(f"prescribing/{pathway_id}: component medicationId {medication_id!r} does not resolve to medications/{medication_id}.json")
+                    continue
+                if pathway.get("status") == "active" and medication.get("status") == "withdrawn":
+                    errors.append(f"prescribing/{pathway_id}: component medicationId {medication_id!r} is withdrawn but the pathway is active.")
+                pending_backlinks.append((medication_id, pathway_id, regimen.get("label")))
+    backlinks: set[tuple[str,str,str]] = set()
     for medication_id,medication in medications.items():
         for indication in medication.get("indications",[]):
             for regimen in indication.get("regimens",[]):
@@ -483,9 +583,9 @@ def validate_cross_links(documents_by_kind: dict[str,dict[str,dict]], errors: li
                 if pathway is None:
                     errors.append(f"medications/{medication_id}: prescribingPathwayId {pathway_id!r} does not resolve.")
                     continue
-                if pathway.get("status") == "withdrawn":
-                    # The app rejects the whole pack for a link to a withdrawn pathway.
-                    errors.append(f"medications/{medication_id}: prescribingPathwayId {pathway_id!r} is withdrawn.")
+                if pathway.get("status") in {"withdrawn","superseded"}:
+                    # The app rejects the whole pack for a link to a withdrawn or superseded pathway.
+                    errors.append(f"medications/{medication_id}: prescribingPathwayId {pathway_id!r} is {pathway.get('status')}.")
                     continue
                 matches = [choice for choice in pathway.get("regimens",[]) if choice.get("label") == choice_label]
                 if not matches:
@@ -493,17 +593,37 @@ def validate_cross_links(documents_by_kind: dict[str,dict[str,dict]], errors: li
                     continue
                 if not any(any(component.get("medicationId") == medication_id for component in choice.get("components",[])) for choice in matches):
                     errors.append(f"medications/{medication_id}: {pathway_id} choice {choice_label!r} does not link back to this medication.")
+                    continue
+                if not any(choice.get("ageGroup") == regimen.get("ageGroup") for choice in matches):
+                    errors.append(f"medications/{medication_id}: ageGroup {regimen.get('ageGroup')!r} does not match {pathway_id} choice {choice_label!r}.")
+                backlinks.add((medication_id,pathway_id,choice_label))
+    for medication_id,pathway_id,choice_label in pending_backlinks:
+        if (medication_id,pathway_id,choice_label) not in backlinks:
+            errors.append(f"prescribing/{pathway_id}: component {medication_id!r} in choice {choice_label!r} has no matching indication regimen in medications/{medication_id}.json.")
+    # A condition may appear in several care settings, but only once per setting among active pathways.
+    seen: dict[tuple[str,str],str] = {}
+    for pathway_id,pathway in prescribing.items():
+        if pathway.get("status") != "active":
+            continue
+        key = (pathway.get("conditionId") or pathway_id, pathway.get("careSetting","primary-care"))
+        if key in seen:
+            errors.append(f"prescribing/{pathway_id}: condition {key[0]!r} in care setting {key[1]!r} is already used by {seen[key]}.")
+        else:
+            seen[key] = pathway_id
 
 LINE_ENDING_EXCLUDED_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".claude", ".agents", ".windsurf"}
 
 def validate_line_endings(errors: list[str]) -> None:
     # The app hashes raw downloaded bytes, while sync_manifest.py hashes
     # LF-normalised text, so a CR byte would make every manifest hash mismatch.
-    for path in sorted(ROOT.rglob("*.json")):
-        relative = path.relative_to(ROOT)
-        if any(part in LINE_ENDING_EXCLUDED_DIRS for part in relative.parts[:-1]) or not path.is_file():
+    # Read the committed (index) bytes, not the working tree, so a local autocrlf checkout cannot fail the check.
+    listing = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "--", "*.json"], capture_output=True, check=True).stdout
+    for raw in filter(None, listing.split(b"\0")):
+        relative = Path(raw.decode("utf-8"))
+        if any(part in LINE_ENDING_EXCLUDED_DIRS for part in relative.parts[:-1]):
             continue
-        if b"\r" in path.read_bytes():
+        blob = subprocess.run(["git", "-C", str(ROOT), "show", f":{relative.as_posix()}"], capture_output=True, check=True).stdout
+        if b"\r" in blob:
             errors.append(f"{relative.as_posix()}: contains a carriage return (CR) byte; JSON files must use LF line endings only.")
 
 def main() -> int:
@@ -525,8 +645,7 @@ def main() -> int:
     if len(reference_ids) != len(set(reference_ids)):
         errors.append("Duplicate reference IDs exist.")
     known_reference_ids = {item for item in reference_ids if isinstance(item,str) and item}
-
-    glossary,glossary_terms = validate_glossary(known_reference_ids,errors)
+    validate_date_fields(references_document,ROOT/"schema"/"reference-schema.json",ROOT/"references"/"references.json",errors)
 
     documents_by_kind = {}
     for kind,settings in COLLECTIONS.items():
@@ -540,7 +659,7 @@ def main() -> int:
         for item_id,value in documents.items():
             source_path = COLLECTIONS[kind]["directory"]/f"{item_id}.json"
             attachments_by_id = _attachments_by_id(value)
-            _validate_inline_tokens(value,source_path,attachments_by_id,stable_ids,glossary_terms,errors,allow_image_tokens=(kind == "assessment"))
+            _validate_inline_tokens(value,source_path,attachments_by_id,stable_ids,errors,allow_image_tokens=(kind == "assessment"))
 
     validate_cross_links(documents_by_kind,errors)
 
@@ -555,11 +674,13 @@ def main() -> int:
                 location = ".".join(str(part) for part in error.absolute_path)
                 suffix = f":{location}" if location else ""
                 errors.append(f"{notices_path}{suffix}: {error.message}")
+            validate_date_fields(notices_document,notices_schema_path,notices_path,errors)
             for notice in notices_document.get("notices",[]):
                 if isinstance(notice,dict):
+                    validate_notice_gates(notice,notices_path,documents_by_kind,errors)
                     _validate_attachments("clinical-notice",notice,notices_path,known_reference_ids,errors)
                     attachments_by_id = _attachments_by_id(notice)
-                    _validate_inline_tokens(notice,notices_path,attachments_by_id,stable_ids,glossary_terms,errors)
+                    _validate_inline_tokens(notice,notices_path,attachments_by_id,stable_ids,errors)
 
     if args.base_ref:
         changed = changed_files(args.base_ref)
@@ -583,15 +704,6 @@ def main() -> int:
                                 errors.append(f"{relative_path} changed, but {field} was not increased ({previous[field]} -> {current[field]}).")
                         except (KeyError,ValueError) as exc:
                             errors.append(f"{relative_path}: {exc}")
-            if relative_path == "glossary/glossary.json":
-                current = load_json(ROOT/relative_path,errors)
-                previous = load_json_from_git(args.base_ref,relative_path)
-                if current is not None and previous is not None:
-                    try:
-                        if version_parts(current["version"]) <= version_parts(previous["version"]):
-                            errors.append(f"{relative_path} changed, but version was not increased ({previous['version']} -> {current['version']}).")
-                    except (KeyError,ValueError) as exc:
-                        errors.append(f"{relative_path}: {exc}")
 
     if errors:
         print("\nClinical content validation failed:")
@@ -607,8 +719,7 @@ def main() -> int:
         f"{len(documents_by_kind['scoring-tool'])} scoring tools, "
         f"{len(documents_by_kind['blood-panel'])} blood panels, "
         f"{len(documents_by_kind['medication'])} medications, "
-        f"{len(documents_by_kind['prescribing'])} prescribing pathways, "
-        f"{len(glossary.get('entries',[])) if isinstance(glossary,dict) else 0} glossary entries."
+        f"{len(documents_by_kind['prescribing'])} prescribing pathways."
     )
     return 0
 
