@@ -20,6 +20,18 @@ The platform-level rules for how the three repos interact are in the `Clinical D
 - **Content is never committed from chat.** Clinical content reaches CDA only through CDM's governed publication process (review batch on `content-review/clinical-review`, clinical validation, then merge). Do not write or commit content files here from a conversation, even when asked to.
 - **Tooling and schema changes** may be committed here when the user asks for them. Run the validation commands below first, update `CHANGELOG.md` and `README.md`, and list the actions `cdm-content-manager` and `clinical-decision-app` need as a numbered list in the final message. Do not edit those repos unless asked.
 - **Keep going on reasonable choices.** Pick the most likely reading, record the decision in the final message, and continue. Ask only before hard-to-reverse actions (commits to `main`, pushes, deletes, changes to live content) or when a fact only the user holds is needed.
+- **Queue.** Work is kept in one ordered queue at `C:\Users\McG\Desktop\Clinical Decision\QUEUE.md`, one line per item: `repo | change | done-when | tags | files`. Tags `safety` or `contract` where they apply. Append new requests. Never reorder or interrupt work in progress.
+- **Director, not builder.** The agent the user talks to plans, delegates, checks and reports. It does not write code itself.
+- **Subagents default to `haiku`.** For items tagged `safety` or `contract` (revocation, notices, fail-closed, manifest safety, schemas, validators), request `sonnet` from the user first. Do not use it unasked.
+- **Failed subagent result.** Retry once on `haiku` with the failure output, then ask the user.
+- **Decide, don't ask,** for naming, file placement, which repo a task is in, and test scope. State the reading in one line. Ask only for commits, pushes, deletes, live-content changes, a more expensive model, or a fact only the user holds.
+- **Verification per item.** Read the subagent's diff and run the one targeted check that proves the change. Say plainly what was not checked. Run the four validators (see Commands) before any commit.
+- **Commits are manual here.** CDA has no `/commit` command. Commit only when the user asks in plain words. Never force-push.
+- **Tests** are required for bug fixes and for safety or contract changes only.
+- **Safety-critical changes** (revocation, notices, fail-closed, manifest safety): request `sonnet`, add an extra review, and flag them prominently in the report.
+- **Reports** are short: outcome, what is unverified, and cross-repo actions. No file list unless asked.
+- **No apologies.** Briefly say how a problem arose and which instruction was unclear, then give the fix.
+- **Code graph (built).** A graphify graph exists in `graphify-out/` over `tool/` and `schema/` only (AST, code-only, no LLM). Query it with `graphify query "<question>"` from the repo root. Rebuild only at commit time when tooling or schemas change, from a scratch copy of `tool/` and `schema/`: `graphify update <scratch>` then `graphify cluster-only <scratch> --no-label --no-viz`, and copy `graphify-out/` to the repo root. `graphify-out/` is git-ignored. Content folders and `manifest.json` are not in the graph; use Glob and Grep for them.
 
 ## Commands
 
@@ -71,13 +83,9 @@ Run `validate_content.py`, `validate_references.py`, `validate_manifest_safety.p
 
 - Changed operationally through CDM's single "Save changes" action. It bypasses the clinical review flow and commits straight to the base branch. Do not add a separate review step for it, and do not change its shape without updating the app's availability service.
 
-## Contract rules (apply when changing anything)
+## Contract rules
 
-- **Schema changes are cross-repo.** When any `schema/*.json` changes, update the matching checks in `cdm-content-manager` (`src/lib/content-validation.ts`, `src/lib/semantic-validation.ts`), in `clinical-decision-app` (`lib/services/clinical_content_validator.dart` and the relevant models), and in `tool/validate_content.py`. Publication-only rules must not block drafts.
-- **Enum, pattern and format changes** must match the same value in all three validators. A value the app cannot render must not be published.
-- **Cross-references must resolve.** Every reference, glossary term, category, notice target and medication dependency must exist in its file before publication. Run `validate_references.py`.
-- **Removing or renaming a field** is breaking. Add the replacement first, keep both working until the app and CDM have shipped, then remove the old field in a changelog-recorded release.
-- **Notices and emergency revocations** are published here independently of a content release. Changes to `clinical_notices/` and the revocation fields in the manifest must be re-checked with `validate_manifest_safety.py`.
+The contract rules (schema changes, validator parity, cross-references, field removal, notices and revocations) are in `.claude/rules/schema-contract.md`. That file loads automatically when `schema/` or `tool/` files are touched.
 
 ## Versioning and documentation
 

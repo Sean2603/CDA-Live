@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06 — Contract rules moved to a rules file (tooling)
+
+- `CLAUDE.md`: the contract rules section now points to `.claude/rules/schema-contract.md`, which holds the same five rules. The working agreements in `CLAUDE.md` are unchanged in meaning.
+- New `.claude/rules/schema-contract.md`, loaded when `schema/` or `tool/` files are touched.
+- `.gitignore`: `/.claude` is now `/.claude/*` with `!/.claude/rules/` so the rules file is tracked. Local `.claude` settings stay ignored.
+- Validators (`validate_content.py`, `validate_references.py`, `validate_manifest_safety.py`, `sync_manifest.py --check`) all pass. Schemas and content unchanged.
+- Bumped CDA from `0.0.3` to `0.0.4`.
+
 ## 2026-11-25 — Reference review window (tooling)
 
 - `tool/validate_references.py`: a current reference's `nextReviewDue` is its expiry date. Warning from 7 days before through the expiry day; warning "expired" after it (not a failure; citing expired content is blocked in CDM); publish block (error, with or without `--strict`) from `nextReviewDue` + 90 days (2026-12-31 gives 2027-03-31). Replaces the old overdue warning and the 30-day due-soon warning. CDM owns re-verification and the extension cap.
