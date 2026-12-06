@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
-  "contentVersion": "0.0.5",
-  "updatedAt": "2026-11-19T03:12:19Z",
+  "contentVersion": "0.0.6",
+  "updatedAt": "2026-12-06T11:56:16Z",
   "appFeatureAvailability": {
     "version": "1.0.0",
     "file": "app_config/feature-availability.json",
@@ -16,7 +16,7 @@
   "downloadSizeBytes": 3198886,
   "references": {
     "file": "references/references.json",
-    "sha256": "77edc4f00386e15e69c06eb9d5eb779b17af729623f92a2b5497436eab3b6074",
+    "sha256": "10bd307ecd4d74832b2aac7682ad5d08cc2d6d966346fb57a59dc7a695b518da",
     "sizeBytes": 6652
   },
   "assessmentCategories": {
