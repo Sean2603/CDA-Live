@@ -46,6 +46,8 @@ python tool/review_content.py              # review helper (see its --help)
 python tool/validate_remote_engines.py     # remote-engine parity cases
 ```
 
+Run the validators with `PYTHONDONTWRITEBYTECODE=1` set (for example `$env:PYTHONDONTWRITEBYTECODE=1` in PowerShell), so Python does not write `tool/__pycache__/`. That folder is untracked and not ignored on the review branch, and it makes CDM's "Update review branch from main" refuse to run.
+
 Run `validate_content.py`, `validate_references.py`, `validate_manifest_safety.py` and `sync_manifest.py --check` before every commit. The app-side contract test (in `clinical-decision-app`) runs against a real CDA checkout, so run it too when schemas or the manifest change.
 
 ## Architecture
