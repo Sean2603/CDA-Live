@@ -57,6 +57,11 @@ def check_date_time(value, label, errors):
         datetime(year, month, day, hour, minute, second)
     except ValueError:
         errors.append(f"{label} is out of range: {value!r}")
+        return
+    # The app's strict parser rejects offsets beyond 23:59.
+    off_h, off_m = match.group(10), match.group(11)
+    if (off_h and int(off_h) > 23) or (off_m and int(off_m) > 59):
+        errors.append(f"{label} has an out-of-range time zone offset: {value!r}")
 
 
 manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
@@ -116,6 +121,11 @@ for i, item in enumerate(revocations):
                 errors.append(
                     f"{prefix}.affectedVersions.{key} must be an X.Y.Z string or null"
                 )
+        low, high = versions.get("minimum"), versions.get("maximum")
+        if all(isinstance(v, str) and VERSION.fullmatch(v) for v in (low, high)):
+            # Numeric compare: "0.0.10" must be after "0.0.9".
+            if tuple(map(int, low.split("."))) > tuple(map(int, high.split("."))):
+                errors.append(f"{prefix}.affectedVersions.minimum is after maximum")
     check_date_time(item.get("effectiveFrom"), f"{prefix}.effectiveFrom", errors)
 
 if errors:

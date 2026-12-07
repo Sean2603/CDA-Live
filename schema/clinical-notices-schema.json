@@ -104,7 +104,7 @@
         "images": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/clinicalImageAttachment"
+            "$ref": "#/$defs/clinicalAttachment"
           },
           "default": []
         },

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-07 — Validator safety and robustness fixes (tooling, schema)
+
+- `schema/clinical-notices-schema.json`: notice `images` items now refer to `#/$defs/clinicalAttachment`; the old `clinicalImageAttachment` reference pointed at nothing and crashed validation for any notice with an image.
+- `tool/validate_content.py`: notice `images` get the same path, existence and sha256 checks as `attachments`.
+- `tool/validate_manifest_safety.py`: an emergency revocation whose `affectedVersions.minimum` is after its `maximum` (numeric compare) is refused, since it would match no version. Time zone offsets with hour above 23 or minute above 59 are refused, matching the app's strict date parser.
+- `tool/validate_content.py`: `validate_result_bands` reports a reversed band (maximumScore below minimumScore). `parse_rfc3339` returns a timedelta from `datetime.min`, so offsets near years 0001 and 9999 no longer raise OverflowError; valid input gives the same ordering. `validate_notice_gates` compares with `is not None`, since a zero timedelta is falsy.
+- `tool/validate_content.py`: a non-object JSON item (including a file containing only `null`) is reported instead of crashing or being skipped; a null `categoryIds` is treated as an empty list, and a `categoryIds` that is not a list of strings is reported instead of crashing. `parse_rfc3339` refuses offsets with hour above 23 or minute above 59, as `validate_manifest_safety.py` does.
+- `tool/review_content.py`: paths are relative to the repo root, the required field is `id` (not `stableId`), output is ASCII only, and it exits 1 when no JSON files are found.
+- Tests: `tool/test_publication_gates.py` (notice images, reversed band, RFC 3339 edge offsets, non-object and null-category items) and new `tool/test_manifest_safety_versions.py` (inverted revocation range, offset range).
+- Cross-repo: the app fails closed on an inverted revocation range and mirrors the reversed-band check (app commits of 2026-12-07). CDM still needs a notice image shape check (XR-028) and an offset range check (XR-029).
+- Content and `manifest.json` unchanged.
+- Bumped CDA from `0.2.0` to `0.2.1`.
+
 ## 2026-12-06 — Optional medication regimen qualifier (schema)
 
 - `schema/medication-schema.json`: `indicationRegimen` gains an optional `qualifier` string (1-200 characters), a clinician-authored line shown above the regimen, for example an eligibility condition. Not required; `additionalProperties` stays false.

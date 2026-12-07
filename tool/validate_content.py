@@ -123,13 +123,21 @@ def _binary_sha256(path: Path) -> str:
 
 def _validate_attachments(kind: str, value: dict, source_path: Path,
                           known_reference_ids: set[str], errors: list[str]) -> None:
-    attachments = value.get("attachments",[])
+    # Notice `images` use the clinicalAttachment shape, so they get the same path/hash checks.
+    for key in ("attachments","images"):
+        if key == "images" and kind != "clinical-notice":
+            continue
+        _validate_attachment_list(key,value,source_path,known_reference_ids,errors)
+
+def _validate_attachment_list(key: str, value: dict, source_path: Path,
+                              known_reference_ids: set[str], errors: list[str]) -> None:
+    attachments = value.get(key,[])
     if not isinstance(attachments,list):
         return
     seen_ids = set()
     allowed_extensions = {".png",".jpg",".jpeg",".webp",".pdf",".docx",".xlsx",".csv",".pptx",".txt",".md"}
     for index, attachment in enumerate(attachments):
-        prefix = f"{source_path}:attachments[{index}]"
+        prefix = f"{source_path}:{key}[{index}]"
         if not isinstance(attachment,dict):
             continue
         attachment_id = attachment.get("id")
@@ -332,7 +340,7 @@ def _validate_scoring_escalations(value: dict, source_path: Path, errors: list[s
 RFC3339_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?([Zz]|[+-](\d{2}):(\d{2}))\Z", re.ASCII)
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}\Z", re.ASCII)
 
-def parse_rfc3339(value) -> datetime | None:
+def parse_rfc3339(value) -> timedelta | None:
     """Real RFC 3339 date-time (calendar-checked, offset required) or None. FormatChecker passes date-time silently without extra packages."""
     match = RFC3339_RE.match(value) if isinstance(value, str) else None
     if not match:
@@ -346,7 +354,8 @@ def parse_rfc3339(value) -> datetime | None:
         offset = timedelta(hours=off_h, minutes=off_m) * (-1 if match.group(7)[0] == "-" else 1)
     try:
         # shortcut: leap second :60 is rejected, revisit if a source ever emits one.
-        return datetime(year, month, day, hour, minute, second) - offset
+        # timedelta arithmetic from datetime.min cannot overflow, unlike datetime minus offset near 9999 or 0001.
+        return (datetime(year, month, day, hour, minute, second) - datetime.min) - offset
     except ValueError:
         return None
 
@@ -404,6 +413,8 @@ def validate_result_bands(value: dict, source_path, errors: list[str]) -> None:
                  and isinstance(b.get("minimumScore"), (int, float)) and isinstance(b.get("maximumScore"), (int, float))]
         decimals = 0
         for band in bands:
+            if band["maximumScore"] < band["minimumScore"]:
+                errors.append(f"{source_path}: result band {band.get('id')} has maximumScore below minimumScore.")
             for bound in (band["minimumScore"], band["maximumScore"]):
                 text = str(bound)
                 dot = text.find(".")
@@ -424,7 +435,7 @@ def validate_result_bands(value: dict, source_path, errors: list[str]) -> None:
 def validate_notice_gates(notice: dict, notices_path, documents_by_kind: dict[str, dict], errors: list[str]) -> None:
     label = f"{notices_path}:notice {notice.get('id')!r}"
     start, end = parse_rfc3339(notice.get("effectiveFrom")), parse_rfc3339(notice.get("expiresOn"))
-    if start and end and end < start:
+    if start is not None and end is not None and end < start:
         errors.append(f"{label}: expiresOn is before effectiveFrom.")
     kind = notice.get("affectedContentType")
     if kind is not None:
@@ -475,10 +486,14 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
         return {}
     documents = {}
     for path in paths:
+        before = len(errors)
         value = load_json(path,errors)
-        if value is None:
+        if value is None and len(errors) > before:
             continue
-        if recursive and isinstance(value, dict):
+        if not isinstance(value, dict):
+            errors.append(f"{path}: item must be a JSON object.")
+            continue
+        if recursive:
             prescribing_folder_errors(path, value, directory, errors)
             prescribing_regimen_errors(path, value, errors)
         item_id = value.get("id")
@@ -497,7 +512,13 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
             errors.append(f"{path}: draft procedures must not be published.")
         if kind == "assessment":
             category_ids = value.get("categoryIds",["uncategorised"])
-            unknown = sorted(set(category_ids)-known_category_ids)
+            if category_ids is None:
+                category_ids = []
+            if not isinstance(category_ids,list) or not all(isinstance(c,str) for c in category_ids):
+                errors.append(f"{path}: categoryIds must be a list of strings.")
+                unknown = []
+            else:
+                unknown = sorted(set(category_ids)-known_category_ids)
             if unknown:
                 errors.append(f"{path}: unknown category IDs: {', '.join(unknown)}.")
         _validate_attachments(kind,value,path,known_reference_ids,errors)
