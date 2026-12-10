@@ -10,7 +10,7 @@ Two sibling repos depend on it:
 - **CDM Content Manager** (`../cdm-content-manager`) authors, reviews, validates and publishes content here. It writes exact governed files to the `content-review/clinical-review` branch and CDA's `main` is the live baseline. CDM's own validators mirror this repo's schemas.
 - **Clinical Decision App** (`../clinical-decision-app`) is the Flutter client. It downloads the manifest, verifies SHA-256 hashes, and renders the content. Its parsers and validators must accept what this repo's schemas allow.
 
-The platform-level rules for how the three repos interact are in the `Clinical Decision` folder's `CLAUDE.md` (`C:\Users\McG\Desktop\Clinical Decision\CLAUDE.md`).
+The platform-level rules for how the three repos interact are in the `Clinical Decision` folder's `CLAUDE.md` (`C:\Users\McG\Desktop\Clinical Decision Overall\CLAUDE.md`).
 
 ## Working agreements
 
@@ -20,7 +20,7 @@ The platform-level rules for how the three repos interact are in the `Clinical D
 - **Content is never committed from chat.** Clinical content reaches CDA only through CDM's governed publication process (review batch on `content-review/clinical-review`, clinical validation, then merge). Do not write or commit content files here from a conversation, even when asked to.
 - **Tooling and schema changes** may be committed here when the user asks for them. Run the validation commands below first, update `CHANGELOG.md` and `README.md`, and list the actions `cdm-content-manager` and `clinical-decision-app` need as a numbered list in the final message. Do not edit those repos unless asked.
 - **Keep going on reasonable choices.** Pick the most likely reading, record the decision in the final message, and continue. Ask only before hard-to-reverse actions (commits to `main`, pushes, deletes, changes to live content) or when a fact only the user holds is needed.
-- **Queue.** Work is kept in one ordered queue at `C:\Users\McG\Desktop\Clinical Decision\QUEUE.md`, one line per item: `repo | change | done-when | tags | files`. Tags `safety` or `contract` where they apply. Append new requests. Never reorder or interrupt work in progress.
+- **Queue.** Work is kept in one ordered queue at `C:\Users\McG\Desktop\Clinical Decision Overall\QUEUE.md`, one line per item: `repo | change | done-when | tags | files`. Tags `safety` or `contract` where they apply. Append new requests. Never reorder or interrupt work in progress.
 - **Director, not builder.** The agent the user talks to plans, delegates, checks and reports. It does not write code itself.
 - **Subagents default to `haiku`.** For items tagged `safety` or `contract` (revocation, notices, fail-closed, manifest safety, schemas, validators), request `sonnet` from the user first. Do not use it unasked.
 - **Failed subagent result.** Retry once on `haiku` with the failure output, then ask the user.
