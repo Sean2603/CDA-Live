@@ -54,9 +54,9 @@
 
 ## 2026-12-06 — Contract rules moved to a rules file (tooling)
 
-- `CLAUDE.md`: the contract rules section now points to `.claude/rules/schema-contract.md`, which holds the same five rules. The working agreements in `CLAUDE.md` are unchanged in meaning.
-- New `.claude/rules/schema-contract.md`, loaded when `schema/` or `tool/` files are touched.
-- `.gitignore`: `/.claude` is now `/.claude/*` with `!/.claude/rules/` so the rules file is tracked. Local `.claude` settings stay ignored.
+- The contract rules moved into a separate rules file that loads when `schema/` or `tool/` files are touched. The five rules are unchanged.
+- New schema-contract rules file, tracked in the repository.
+- `.gitignore`: ignores local tool settings but tracks the rules file.
 - Validators (`validate_content.py`, `validate_references.py`, `validate_manifest_safety.py`, `sync_manifest.py --check`) all pass. Schemas and content unchanged.
 - Bumped CDA from `0.0.3` to `0.0.4`.
 
@@ -108,7 +108,7 @@
 - All content starts again at version 0.0.1. Earlier version numbers from the archived `clinical-decision-assessments` repository do not apply.
 - The repository restart entry below previously recorded 0.1.0. That was corrected to 0.0.1.
 - README updated: version, naming (CDA = Clinical Decision Assessments; CDM is the backend; App is the iOS/Android app), and the rule that content is published only through CDM.
-- Added `CLAUDE.md`: content is never committed from chat; tooling and schema changes are committed only when requested.
+- Added repository working rules: content is never committed from chat; tooling and schema changes are committed only when requested.
 
 Content reset to `0.0.1`.
 
