@@ -1,0 +1,78 @@
+{
+  "family": "dates",
+  "type": "any",
+  "cases": [
+    {
+      "id": "datetime-impossible-day",
+      "check": "date-time",
+      "input": {
+        "value": "2026-02-30T00:00:00Z"
+      },
+      "expect": "reject",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "datetime-impossible-month",
+      "check": "date-time",
+      "input": {
+        "value": "2026-13-45T00:00:00Z"
+      },
+      "expect": "reject",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "datetime-no-offset",
+      "check": "date-time",
+      "input": {
+        "value": "2026-02-01T00:00:00"
+      },
+      "expect": "reject",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "datetime-offset-valid",
+      "check": "date-time",
+      "input": {
+        "value": "2026-02-01T10:00:00+01:00"
+      },
+      "expect": "accept",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "datetime-utc-valid",
+      "check": "date-time",
+      "input": {
+        "value": "2026-02-01T09:00:00Z"
+      },
+      "expect": "accept",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "calendar-impossible-day",
+      "check": "calendar-date",
+      "input": {
+        "value": "2026-02-30"
+      },
+      "expect": "reject",
+      "rule": "calendar-date-valid"
+    },
+    {
+      "id": "calendar-compact-form",
+      "check": "calendar-date",
+      "input": {
+        "value": "20260230"
+      },
+      "expect": "reject",
+      "rule": "calendar-date-valid"
+    },
+    {
+      "id": "calendar-valid",
+      "check": "calendar-date",
+      "input": {
+        "value": "2026-02-28"
+      },
+      "expect": "accept",
+      "rule": "calendar-date-valid"
+    }
+  ]
+}

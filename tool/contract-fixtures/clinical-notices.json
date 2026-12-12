@@ -1,0 +1,106 @@
+{
+  "family": "clinical-notices",
+  "type": "clinicalNotices",
+  "cases": [
+    {
+      "id": "notice-expiry-before-effective",
+      "check": "notice-gates",
+      "input": {
+        "notice": {
+          "id": "fixture-n",
+          "effectiveFrom": "2026-02-01T00:00:00Z",
+          "expiresOn": "2026-01-01T00:00:00Z",
+          "affectedContentType": null,
+          "affectedContentId": null
+        },
+        "known": {
+          "scoring-tool": [
+            "fixture-tool"
+          ]
+        }
+      },
+      "expect": "reject",
+      "rule": "notice-expiry-order"
+    },
+    {
+      "id": "notice-dates-ordered",
+      "check": "notice-gates",
+      "input": {
+        "notice": {
+          "id": "fixture-n",
+          "effectiveFrom": "2026-01-01T00:00:00Z",
+          "expiresOn": "2026-02-01T00:00:00Z",
+          "affectedContentType": null,
+          "affectedContentId": null
+        },
+        "known": {
+          "scoring-tool": [
+            "fixture-tool"
+          ]
+        }
+      },
+      "expect": "accept",
+      "rule": "notice-expiry-order"
+    },
+    {
+      "id": "notice-type-without-id",
+      "check": "notice-gates",
+      "input": {
+        "notice": {
+          "id": "fixture-n",
+          "effectiveFrom": null,
+          "expiresOn": null,
+          "affectedContentType": "scoring-tool",
+          "affectedContentId": null
+        },
+        "known": {
+          "scoring-tool": [
+            "fixture-tool"
+          ]
+        }
+      },
+      "expect": "reject",
+      "rule": "notice-affected-id-required"
+    },
+    {
+      "id": "notice-id-unresolved",
+      "check": "notice-gates",
+      "input": {
+        "notice": {
+          "id": "fixture-n",
+          "effectiveFrom": null,
+          "expiresOn": null,
+          "affectedContentType": "scoring-tool",
+          "affectedContentId": "fixture-missing"
+        },
+        "known": {
+          "scoring-tool": [
+            "fixture-tool"
+          ]
+        }
+      },
+      "expect": "reject",
+      "rule": "notice-affected-id-unresolved"
+    },
+    {
+      "id": "notice-id-resolved",
+      "check": "notice-gates",
+      "input": {
+        "notice": {
+          "id": "fixture-n",
+          "effectiveFrom": null,
+          "expiresOn": null,
+          "affectedContentType": "scoring-tool",
+          "affectedContentId": "fixture-tool"
+        },
+        "known": {
+          "scoring-tool": [
+            "fixture-tool"
+          ]
+        }
+      },
+      "expect": "accept",
+      "rule": "notice-affected-id-unresolved"
+    }
+  ]
+}

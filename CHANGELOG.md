@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 — Shared contract fixtures (tooling, test)
+
+- `tool/contract-fixtures/`: shared corpus (scoring-bands, clinical-notices, dates) and README. Each case has an expected verdict; known gaps and undecided rules are pinned per repo.
+- `tool/test_contract_fixtures.py`: runs the corpus against the CDA validators (22 cases, 0 failed, 1 open).
+- Cross-repo: CDM `tests/contract-fixtures.mjs` and App `test/contract_fixtures_test.dart` run the same corpus (separate commits in those repos). XR-025 stays open; XR-026 (CDM accepts a reversed band) is pinned as a known gap.
+- Bumped CDA from `0.2.3` to `0.2.4`.
+
 ## 2026-12-10 — Manifest safety: strict emergency revocation contract (tooling, safety)
 
 - `tool/validate_manifest_safety.py`: `emergencyRevocations` must be an array (missing, null and non-array are refused; `[]` stays valid). Each revocation needs an `affectedVersions` object with both `minimum` and `maximum` present as `X.Y.Z` strings (null, missing or malformed bounds refused; equal bounds valid, inclusive; inverted refused). `contentId` with surrounding whitespace is refused, as are empty values for `contentType`, `contentId`, `action` and `reason`. Approved contract: Q-010, fourth approval, item 1.

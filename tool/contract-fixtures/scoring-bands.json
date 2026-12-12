@@ -1,0 +1,213 @@
+{
+  "family": "scoring-bands",
+  "type": "scoringTool",
+  "cases": [
+    {
+      "id": "band-contiguous-whole",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-r0",
+            "minimumScore": 0,
+            "maximumScore": 2
+          },
+          {
+            "id": "fixture-r1",
+            "minimumScore": 3,
+            "maximumScore": 4
+          }
+        ]
+      },
+      "expect": "accept",
+      "rule": "band-contiguous"
+    },
+    {
+      "id": "band-contiguous-decimal",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-r0",
+            "minimumScore": 0.0,
+            "maximumScore": 2.5
+          },
+          {
+            "id": "fixture-r1",
+            "minimumScore": 2.6,
+            "maximumScore": 4.0
+          }
+        ]
+      },
+      "expect": "accept",
+      "rule": "band-contiguous"
+    },
+    {
+      "id": "band-order-independent",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-r0",
+            "minimumScore": 3,
+            "maximumScore": 4
+          },
+          {
+            "id": "fixture-r1",
+            "minimumScore": 0,
+            "maximumScore": 2
+          }
+        ]
+      },
+      "expect": "accept",
+      "rule": "band-order"
+    },
+    {
+      "id": "band-gap-whole",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-r0",
+            "minimumScore": 0,
+            "maximumScore": 2
+          },
+          {
+            "id": "fixture-r1",
+            "minimumScore": 4,
+            "maximumScore": 5
+          }
+        ]
+      },
+      "expect": "reject",
+      "rule": "band-gap"
+    },
+    {
+      "id": "band-gap-decimal",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-r0",
+            "minimumScore": 0.0,
+            "maximumScore": 2.5
+          },
+          {
+            "id": "fixture-r1",
+            "minimumScore": 2.7,
+            "maximumScore": 4.0
+          }
+        ]
+      },
+      "expect": "reject",
+      "rule": "band-gap"
+    },
+    {
+      "id": "band-overlap-no-escalation",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-r0",
+            "minimumScore": 0,
+            "maximumScore": 3
+          },
+          {
+            "id": "fixture-r1",
+            "minimumScore": 3,
+            "maximumScore": 4
+          }
+        ]
+      },
+      "expect": "reject",
+      "rule": "band-overlap"
+    },
+    {
+      "id": "band-reversed",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-r0",
+            "minimumScore": 3,
+            "maximumScore": 1
+          }
+        ]
+      },
+      "expect": "reject",
+      "rule": "band-reversed",
+      "divergence": {
+        "cdm": "accept"
+      },
+      "decision": "XR-026",
+      "note": "CDA and the App reject a band whose maximum is below its minimum. CDM does not (confirmed 2026-12-12)."
+    },
+    {
+      "id": "band-reversed-among-others",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-r0",
+            "minimumScore": 0,
+            "maximumScore": 2
+          },
+          {
+            "id": "fixture-r1",
+            "minimumScore": 3,
+            "maximumScore": 2
+          }
+        ]
+      },
+      "expect": "reject",
+      "rule": "band-reversed",
+      "divergence": {
+        "cdm": "accept"
+      },
+      "decision": "XR-026",
+      "note": "CDA and the App reject a band whose maximum is below its minimum. CDM does not (confirmed 2026-12-12)."
+    },
+    {
+      "id": "band-overlap-with-escalation-linking-other-bands",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-r0",
+            "minimumScore": 0,
+            "maximumScore": 2
+          },
+          {
+            "id": "fixture-r1",
+            "minimumScore": 2,
+            "maximumScore": 4
+          },
+          {
+            "id": "fixture-r2",
+            "minimumScore": 5,
+            "maximumScore": 5
+          }
+        ],
+        "escalations": [
+          {
+            "id": "fixture-e",
+            "whenAnyCriterionScoresAtLeast": 1,
+            "fromResultIds": [
+              "fixture-r0"
+            ],
+            "toResultId": "fixture-r2"
+          }
+        ]
+      },
+      "expect": "DECISION-PENDING",
+      "rule": "band-overlap-escalation",
+      "pinned": {
+        "cda": "accept",
+        "cdm": "accept",
+        "app": "reject"
+      },
+      "decision": "XR-025",
+      "note": "Bands r0 and r1 overlap and are not the escalation's source and target. CDA and CDM accept any overlap when an escalation exists; the App rejects it."
+    }
+  ]
+}
