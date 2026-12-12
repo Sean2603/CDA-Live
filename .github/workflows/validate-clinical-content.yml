@@ -1,0 +1,144 @@
+# CDM requires a workflow run named "Validate clinical content" (event pull_request, head sha = PR head).
+# Validation logic comes from the BASE commit (trusted/); the PR head (candidate/) is only data.
+# Uses no secrets. Do not switch to pull_request_target: CDM matches event == "pull_request".
+name: Validate clinical content
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-clinical-content-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Run clinical content checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Checkout base (trusted tooling)
+        id: base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+
+      - name: Checkout PR head (data only)
+        id: head
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Confirm checkouts match the event
+        id: identity
+        run: |
+          set -eu
+          [ "$(git -C candidate rev-parse HEAD)" = "$HEAD_SHA" ] || { echo "PR head moved or differs from the event; rerun."; exit 1; }
+          [ "$(git -C trusted rev-parse HEAD)" = "$BASE_SHA" ] || { echo "Base checkout differs from the event."; exit 1; }
+          git -C candidate cat-file -e "$BASE_SHA^{commit}" || { echo "Base commit missing from head history."; exit 1; }
+
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: "3.13"
+
+      - name: Install validator dependency (pinned)
+        id: deps
+        run: python -m pip install --disable-pip-version-check "jsonschema==4.25.1"
+
+      - name: Publication path allowlist and unexpected file changes
+        id: paths
+        working-directory: candidate
+        run: python -I -B ../trusted/tool/check_publication_paths.py "$BASE_SHA" "$HEAD_SHA"
+
+      - name: Recovery records must bind to a revision identity
+        id: recovery
+        working-directory: candidate
+        run: |
+          # No recovery-record format is defined in CDA yet, so any such file fails closed (see report).
+          if git ls-files | grep -i 'recover'; then
+            echo "Recovery records exist but no binding rule is defined; refusing."; exit 1
+          fi
+
+      - name: Use base tooling and schemas on the head data
+        id: overlay
+        run: |
+          set -eu
+          rm -rf candidate/tool candidate/schema
+          cp -r trusted/tool trusted/schema candidate/
+          git -C candidate status --porcelain > "$RUNNER_TEMP/status-before.txt"
+
+      - name: Schemas, semantic validation, attachments, SHA-256 of attachments, version increases
+        id: content
+        working-directory: candidate
+        run: python -I -B tool/validate_content.py --base-ref "$BASE_SHA"
+
+      - name: Content references
+        id: references
+        working-directory: candidate
+        run: python -I -B tool/validate_references.py
+
+      - name: Revocation integrity and update policy
+        id: safety
+        working-directory: candidate
+        run: python -I -B tool/validate_manifest_safety.py
+
+      - name: Manifest integrity and SHA-256 hashes
+        id: manifest
+        working-directory: candidate
+        run: python -I -B tool/sync_manifest.py --check
+
+      - name: Tooling tests
+        id: tests
+        working-directory: candidate
+        run: |
+          set -eu
+          for t in tool/test_*.py; do python -I -B "$t"; done
+
+      - name: Validators changed nothing
+        id: clean
+        run: |
+          git -C candidate status --porcelain > "$RUNNER_TEMP/status-after.txt"
+          diff "$RUNNER_TEMP/status-before.txt" "$RUNNER_TEMP/status-after.txt"
+
+      - name: Every required step ran and succeeded
+        if: always()
+        env:
+          RESULTS: >-
+            ${{ steps.base.outcome }} ${{ steps.head.outcome }} ${{ steps.identity.outcome }} ${{ steps.python.outcome }}
+            ${{ steps.deps.outcome }} ${{ steps.paths.outcome }} ${{ steps.recovery.outcome }} ${{ steps.overlay.outcome }}
+            ${{ steps.content.outcome }} ${{ steps.references.outcome }} ${{ steps.safety.outcome }} ${{ steps.manifest.outcome }}
+            ${{ steps.tests.outcome }} ${{ steps.clean.outcome }}
+        run: |
+          n=0
+          for r in $RESULTS; do n=$((n+1)); [ "$r" = success ] || { echo "Step outcome '$r' is not success."; exit 1; }; done
+          [ "$n" -eq 14 ] || { echo "Expected 14 step outcomes, got $n."; exit 1; }
+
+  gate:
+    name: Validate clinical content
+    needs: checks
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Pass only if the checks job succeeded
+        env:
+          RESULT: ${{ needs.checks.result }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          [ "$EVENT" = pull_request ] || { echo "Unexpected event $EVENT."; exit 1; }
+          [ "$RESULT" = success ] || { echo "checks job result is '$RESULT' (skipped, cancelled or failed is not a pass)."; exit 1; }

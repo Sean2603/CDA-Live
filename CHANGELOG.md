@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-10 — Manifest safety: strict emergency revocation contract (tooling, safety)
+
+- `tool/validate_manifest_safety.py`: `emergencyRevocations` must be an array (missing, null and non-array are refused; `[]` stays valid). Each revocation needs an `affectedVersions` object with both `minimum` and `maximum` present as `X.Y.Z` strings (null, missing or malformed bounds refused; equal bounds valid, inclusive; inverted refused). `contentId` with surrounding whitespace is refused, as are empty values for `contentType`, `contentId`, `action` and `reason`. Approved contract: Q-010, fourth approval, item 1.
+- `tool/test_manifest_safety_versions.py`: cases for each refusal plus a valid list and an empty array.
+- Cross-repo: CDM `src/lib/content-validation.ts` / `semantic-validation.ts` and the app's manifest validator/parser must refuse the same cases. Content and `manifest.json` unchanged.
+- Bumped CDA from `0.2.2` to `0.2.3`.
+
+## 2026-12-10 — "Validate clinical content" workflow (tooling, CI)
+
+- `.github/workflows/validate-clinical-content.yml`: new pull_request workflow and job named "Validate clinical content" (the status CDM requires). Tooling and schemas are taken from the PR base commit; the PR head is checked out as data only. Runs the publication path allowlist, `validate_content.py --base-ref`, `validate_references.py`, `validate_manifest_safety.py`, `sync_manifest.py --check` and every `tool/test_*.py`; a skipped or failed `checks` job cannot give a passing gate. No secrets.
+- `tool/check_publication_paths.py` (+ test): refuses any changed path or change type off CDM's `publicationAllowlist`, and symlinks or submodules.
+- Cross-repo: CDM's allowlist in `src/lib/repository/pr-content-rules.ts` must stay identical. GitHub branch protection and the required status are still to be set by the repository owner.
+- Bumped CDA from `0.2.1` to `0.2.2`.
+
 ## 2026-12-07 — Validator safety and robustness fixes (tooling, schema)
 
 - `schema/clinical-notices-schema.json`: notice `images` items now refer to `#/$defs/clinicalAttachment`; the old `clinicalImageAttachment` reference pointed at nothing and crashed validation for any notice with an image.

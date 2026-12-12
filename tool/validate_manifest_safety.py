@@ -90,8 +90,8 @@ check_date_time(policy.get("effectiveFrom"), "updatePolicy.effectiveFrom", error
 
 revocations = manifest.get("emergencyRevocations")
 if not isinstance(revocations, list):
-    if revocations is not None:
-        errors.append("emergencyRevocations must be an array")
+    # Contract (2026-12-10): missing, null and non-array are all invalid; [] is valid.
+    errors.append("emergencyRevocations must be an array")
     revocations = []
 for i, item in enumerate(revocations):
     prefix = f"emergencyRevocations[{i}]"
@@ -102,6 +102,9 @@ for i, item in enumerate(revocations):
         value = item.get(key)
         if not isinstance(value, str) or not value.strip():
             errors.append(f"{prefix}.{key} must be a non-empty string")
+    content_id = item.get("contentId")
+    if isinstance(content_id, str) and content_id.strip() and content_id != content_id.strip():
+        errors.append(f"{prefix}.contentId must not have surrounding whitespace")
     content_type = item.get("contentType")
     if isinstance(content_type, str) and content_type.strip():
         if content_type not in CONTENT_TYPES:
@@ -112,18 +115,18 @@ for i, item in enumerate(revocations):
     if isinstance(item.get("action"), str) and item["action"] not in ACTIONS:
         errors.append(f"{prefix}.action is invalid")
     versions = item.get("affectedVersions")
-    if versions is not None and not isinstance(versions, dict):
+    if not isinstance(versions, dict):
         errors.append(f"{prefix}.affectedVersions must be an object")
-    elif versions is not None:
+    else:
         for key in ("minimum", "maximum"):
             value = versions.get(key)
-            if value is not None and not (isinstance(value, str) and VERSION.fullmatch(value)):
+            if not (isinstance(value, str) and VERSION.fullmatch(value)):
                 errors.append(
-                    f"{prefix}.affectedVersions.{key} must be an X.Y.Z string or null"
+                    f"{prefix}.affectedVersions.{key} is required and must be an X.Y.Z string"
                 )
         low, high = versions.get("minimum"), versions.get("maximum")
         if all(isinstance(v, str) and VERSION.fullmatch(v) for v in (low, high)):
-            # Numeric compare: "0.0.10" must be after "0.0.9".
+            # Numeric compare: "0.0.10" must be after "0.0.9"; equal bounds are valid.
             if tuple(map(int, low.split("."))) > tuple(map(int, high.split("."))):
                 errors.append(f"{prefix}.affectedVersions.minimum is after maximum")
     check_date_time(item.get("effectiveFrom"), f"{prefix}.effectiveFrom", errors)
