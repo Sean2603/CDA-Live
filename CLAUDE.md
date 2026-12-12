@@ -20,17 +20,8 @@ The platform-level rules for how the three repos interact are in the `Clinical D
 - **Content is never committed from chat.** Clinical content reaches CDA only through CDM's governed publication process (review batch on `content-review/clinical-review`, clinical validation, then merge). Do not write or commit content files here from a conversation, even when asked to.
 - **Tooling and schema changes** may be committed here when the user asks for them. Run the validation commands below first, update `CHANGELOG.md` and `README.md`, and list the actions `cdm-content-manager` and `clinical-decision-app` need as a numbered list in the final message. Do not edit those repos unless asked.
 - **Keep going on reasonable choices.** Pick the most likely reading, record the decision in the final message, and continue. Ask only before hard-to-reverse actions (commits to `main`, pushes, deletes, changes to live content) or when a fact only the user holds is needed.
-- **Queue.** Work is kept in one ordered queue at `C:\Users\McG\Desktop\Clinical Decision Overall\QUEUE.md`, one line per item: `repo | change | done-when | tags | files`. Tags `safety` or `contract` where they apply. Append new requests. Never reorder or interrupt work in progress.
-- **Director, not builder.** The agent the user talks to plans, delegates, checks and reports. It does not write code itself.
-- **Subagents default to `haiku`.** For items tagged `safety` or `contract` (revocation, notices, fail-closed, manifest safety, schemas, validators), request `sonnet` from the user first. Do not use it unasked.
-- **Failed subagent result.** Retry once on `haiku` with the failure output, then ask the user.
-- **Decide, don't ask,** for naming, file placement, which repo a task is in, and test scope. State the reading in one line. Ask only for commits, pushes, deletes, live-content changes, a more expensive model, or a fact only the user holds.
-- **Verification per item.** Read the subagent's diff and run the one targeted check that proves the change. Say plainly what was not checked. Run the four validators (see Commands) before any commit.
+- Platform working agreements (queue, models, verification, reports) load from the hub `CLAUDE.md`.
 - **Commits are manual here.** CDA has no `/commit` command. Commit only when the user asks in plain words. Never force-push.
-- **Tests** are required for bug fixes and for safety or contract changes only.
-- **Safety-critical changes** (revocation, notices, fail-closed, manifest safety): request `sonnet`, add an extra review, and flag them prominently in the report.
-- **Reports** are short: outcome, what is unverified, and cross-repo actions. No file list unless asked.
-- **No apologies.** Briefly say how a problem arose and which instruction was unclear, then give the fix.
 - **Code graph (built).** A graphify graph exists in `graphify-out/` over `tool/` and `schema/` only (AST, code-only, no LLM). Query it with `graphify query "<question>"` from the repo root. Rebuild only at commit time when tooling or schemas change, from a scratch copy of `tool/` and `schema/`: `graphify update <scratch>` then `graphify cluster-only <scratch> --no-label --no-viz`, and copy `graphify-out/` to the repo root. `graphify-out/` is git-ignored. Content folders and `manifest.json` are not in the graph; use Glob and Grep for them.
 
 ## Commands
@@ -91,16 +82,9 @@ The contract rules (schema changes, validator parity, cross-references, field re
 
 ## Versioning and documentation
 
-- **Formal reset:** CDA has been reset. All content starts again at **0.0.1**. Each item's `version` starts at 0.0.1 for its first publication. The manifest's `contentVersion` is the content baseline and also starts at 0.0.1.
-- **Repository version** (`CHANGELOG.md`) is separate from content versions. Bump it for any schema, tool, structure or content-publication change, and keep it consistent with `CHANGELOG.md`.
-- **CHANGELOG.md**: add the entry at the top with a version and date (YYYY-MM-DD), bulleted changes, and a closing line `Bumped CDA from \`X.Y.Z\` to \`A.B.C\`.`
-- **Cross-repo coordination**: when a change affects the app or CDM, add a dated changelog entry in each affected repo, and reference the coordination in each entry.
-- **README.md** describes folders, validation and the publication flow. Keep it accurate when any of those change.
-
-## Known stale text
-
-- The 0.1.0 references in `README.md` and `CHANGELOG.md` have been corrected to the 0.0.1 reset (2026-11-12).
-- CDM's README refers to CDA tooling "0.0.39+" from the archived `clinical-decision-assessments` repository. Those numbers do not apply here.
+- **Formal reset:** all content starts at **0.0.1**; each item's `version` starts at 0.0.1 and the manifest `contentVersion` is the content baseline. The repository version (`CHANGELOG.md`) is separate; bump it for any schema, tool, structure or publication change.
+- `CHANGELOG.md`: entry at the top with version and date, bullets, closing line `Bumped CDA from \`X.Y.Z\` to \`A.B.C\`.` A change affecting the app or CDM gets a dated entry in each affected repo (platform `CLAUDE.md`).
+- Keep `README.md` accurate when folders, validation or the publication flow change.
 
 ## Gotchas
 
