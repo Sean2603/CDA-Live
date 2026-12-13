@@ -11,7 +11,18 @@
     "sizeBytes": 780,
     "schemaSizeBytes": 1417
   },
-  "emergencyRevocations": [],
+  "emergencyRevocations": [
+    {
+      "contentType": "prescribing",
+      "contentId": "primary-care-acute-otitis-externa",
+      "action": "disable",
+      "reason": "Safety",
+      "affectedVersions": {
+        "minimum": "0.1.0",
+        "maximum": "0.1.0"
+      }
+    }
+  ],
   "minimumAppVersion": "0.63.6",
   "downloadSizeBytes": 3226031,
   "references": {
