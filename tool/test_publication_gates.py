@@ -20,7 +20,8 @@ def bands(*pairs, escalations=None):
 
 assert bands((0, 2), (3, 4)) == []
 assert any("overlaps" in e for e in bands((0, 3), (3, 4)))  # overlap rejected
-assert bands((0, 3), (3, 4), escalations=[{"id": "e"}]) == []  # overlap allowed with escalations
+assert any("overlaps" in e for e in bands((0, 3), (3, 4), escalations=[{"id": "e"}]))  # unlinked overlap rejected even with escalations
+assert bands((0, 3), (3, 4), escalations=[{"id": "e", "fromResultIds": ["r0"], "toResultId": "r1"}]) == []  # linked overlap allowed
 assert any("gap" in e for e in bands((0.0, 2.5), (2.7, 4.0)))  # decimal gap rejected (step 0.1)
 assert bands((0.0, 2.5), (2.6, 4.0)) == []
 assert any("gap" in e for e in bands((0, 2), (4, 5)))  # whole-number gap rejected

@@ -199,15 +199,89 @@
           }
         ]
       },
-      "expect": "DECISION-PENDING",
+      "expect": "reject",
       "rule": "band-overlap-escalation",
-      "pinned": {
-        "cda": "accept",
-        "cdm": "accept",
-        "app": "reject"
-      },
       "decision": "XR-025",
-      "note": "Bands r0 and r1 overlap and are not the escalation's source and target. CDA and CDM accept any overlap when an escalation exists; the App rejects it."
+      "note": "Bands r0 and r1 overlap and are not the escalation's source and target. Decided 2026-12-13: strict pairwise rule in all three repos."
+    },
+    {
+      "id": "band-overlap-escalation-target-shares-source-range",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-low",
+            "minimumScore": 0,
+            "maximumScore": 4
+          },
+          {
+            "id": "fixture-medium",
+            "minimumScore": 5,
+            "maximumScore": 6
+          },
+          {
+            "id": "fixture-high",
+            "minimumScore": 5,
+            "maximumScore": 6
+          },
+          {
+            "id": "fixture-top",
+            "minimumScore": 7,
+            "maximumScore": 20
+          }
+        ],
+        "escalations": [
+          {
+            "id": "fixture-e",
+            "whenAnyCriterionScoresAtLeast": 3,
+            "fromResultIds": [
+              "fixture-medium"
+            ],
+            "toResultId": "fixture-high"
+          }
+        ]
+      },
+      "expect": "accept",
+      "rule": "band-overlap-escalation",
+      "decision": "XR-025",
+      "note": "Escalation target shares the range of the band it escalates from (NEWS2 shape): the only permitted overlap."
+    },
+    {
+      "id": "band-overlap-value-in-two-bands-no-escalation-link",
+      "check": "result-bands",
+      "input": {
+        "results": [
+          {
+            "id": "fixture-r0",
+            "minimumScore": 0,
+            "maximumScore": 6
+          },
+          {
+            "id": "fixture-r1",
+            "minimumScore": 5,
+            "maximumScore": 8
+          },
+          {
+            "id": "fixture-r2",
+            "minimumScore": 9,
+            "maximumScore": 10
+          }
+        ],
+        "escalations": [
+          {
+            "id": "fixture-e",
+            "whenAnyCriterionScoresAtLeast": 1,
+            "fromResultIds": [
+              "fixture-r0"
+            ],
+            "toResultId": "fixture-r2"
+          }
+        ]
+      },
+      "expect": "reject",
+      "rule": "band-overlap-escalation",
+      "decision": "XR-025",
+      "note": "A score of 6 falls in r0 and r1, which no escalation links."
     }
   ]
 }

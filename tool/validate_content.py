@@ -407,7 +407,13 @@ def validate_date_fields(value, schema_path: Path, label, errors: list[str], pat
 def validate_result_bands(value: dict, source_path, errors: list[str]) -> None:
     """Mirrors ClinicalContentValidator._validateResultBandCoverage in the app."""
     sets = [value.get("results", [])] + [m.get("results", []) for m in value.get("alternateModes", []) if isinstance(m, dict)]
-    reject_overlap = not value.get("escalations")
+    # An escalation target may share a range with a band it escalates from; every other overlap is an error.
+    linked = set()
+    for e in value.get("escalations") or []:
+        if isinstance(e, dict) and isinstance(e.get("fromResultIds"), list):
+            for src in e["fromResultIds"]:
+                linked.add((e.get("toResultId"), src))
+                linked.add((src, e.get("toResultId")))
     for bands in sets:
         bands = [b for b in bands if isinstance(b, dict)
                  and isinstance(b.get("minimumScore"), (int, float)) and isinstance(b.get("maximumScore"), (int, float))]
@@ -423,10 +429,12 @@ def validate_result_bands(value: dict, source_path, errors: list[str]) -> None:
         step = 10.0 ** -decimals
         tolerance = step / 1000
         covered = None
-        for band in sorted(bands, key=lambda b: b["minimumScore"]):
+        ordered = sorted(bands, key=lambda b: b["minimumScore"])
+        for index, band in enumerate(ordered):
+            for earlier in ordered[:index]:
+                if band["minimumScore"] <= earlier["maximumScore"] + tolerance and (band.get("id"), earlier.get("id")) not in linked:
+                    errors.append(f"{source_path}: result band {band.get('id')} overlaps band {earlier.get('id')} without an escalation linking them.")
             if covered is not None:
-                if reject_overlap and band["minimumScore"] <= covered + tolerance:
-                    errors.append(f"{source_path}: result band {band.get('id')} overlaps the previous band (scores up to {covered} are already covered).")
                 if band["minimumScore"] > covered + step + tolerance:
                     errors.append(f"{source_path}: result bands leave a gap before {band.get('id')} (scores up to {covered} are covered).")
             if covered is None or band["maximumScore"] > covered:

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-13 — Result-band overlap: strict pairwise rule (tooling, safety)
+
+- `tool/validate_content.py` `validate_result_bands`: bands may overlap only when an escalation has one as `toResultId` and the other in `fromResultIds`; any other overlap is an error. Previously any escalation on the tool disabled the overlap check for every band.
+- `tool/contract-fixtures/scoring-bands.json`: new and updated cases for linked and unlinked overlaps. `tool/test_publication_gates.py`: expectation updated (an unlinked overlap is now refused even when escalations exist; a linked overlap is allowed).
+- Cross-repo: matches the App's rule. CDM `src/lib/content-validation.ts` already mirrors it (CDM 0.118.7). Decision XR-025 (2026-12-13). Content and `manifest.json` unchanged; the live scoring tools still validate.
+- Bumped CDA from `0.2.4` to `0.2.5`.
+
 ## 2026-12-12 — Shared contract fixtures (tooling, test)
 
 - `tool/contract-fixtures/`: shared corpus (scoring-bands, clinical-notices, dates) and README. Each case has an expected verdict; known gaps and undecided rules are pinned per repo.
