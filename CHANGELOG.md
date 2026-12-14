@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — CI: strict reference check, scoring-band pins removed (tooling, CI)
+
+- CI runs `validate_references.py --strict`, which blocks publication when a cited reference is not current. The step count is unchanged, so the 15-outcome gate stays.
+- `tool/contract-fixtures/scoring-bands.json`: the two `divergence` pins (`band-reversed`, `band-reversed-among-others`) are removed now that CDM rejects a reversed band (XR-026). Case notes updated.
+- README notes that CI runs the reference check with `--strict`.
+- Bumped CDA from `0.2.7` to `0.2.8`.
+
 ## 2026-12-14 — CI: revocations not dropped or weakened (tooling, CI, safety)
 
 - New CI step "Revocations not dropped or weakened against base" runs `tool/check_revocation_amendments.py` against the base manifest and refuses a dropped entry, a narrowed window or a weakened action. Self-test: `tool/test_check_revocation_amendments.py`.

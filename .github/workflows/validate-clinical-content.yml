@@ -90,7 +90,7 @@ jobs:
       - name: Content references
         id: references
         working-directory: candidate
-        run: python -I -B tool/validate_references.py
+        run: python -I -B tool/validate_references.py --strict
 
       - name: Revocation integrity and update policy
         id: safety

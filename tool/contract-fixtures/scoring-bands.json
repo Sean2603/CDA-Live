@@ -136,11 +136,8 @@
       },
       "expect": "reject",
       "rule": "band-reversed",
-      "divergence": {
-        "cdm": "accept"
-      },
       "decision": "XR-026",
-      "note": "CDA and the App reject a band whose maximum is below its minimum. CDM does not (confirmed 2026-12-12)."
+      "note": "CDA and the App reject a band whose maximum is below its minimum. CDM now rejects it too (XR-026)."
     },
     {
       "id": "band-reversed-among-others",
@@ -161,11 +158,8 @@
       },
       "expect": "reject",
       "rule": "band-reversed",
-      "divergence": {
-        "cdm": "accept"
-      },
       "decision": "XR-026",
-      "note": "CDA and the App reject a band whose maximum is below its minimum. CDM does not (confirmed 2026-12-12)."
+      "note": "CDA and the App reject a band whose maximum is below its minimum. CDM now rejects it too (XR-026)."
     },
     {
       "id": "band-overlap-with-escalation-linking-other-bands",
