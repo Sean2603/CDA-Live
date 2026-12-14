@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
-  "contentVersion": "0.0.8",
-  "updatedAt": "2026-12-14T19:13:40Z",
+  "contentVersion": "0.0.9",
+  "updatedAt": "2026-12-14T21:11:25Z",
   "appFeatureAvailability": {
     "version": "1.0.0",
     "file": "app_config/feature-availability.json",
@@ -24,10 +24,10 @@
     }
   ],
   "minimumAppVersion": "0.63.6",
-  "downloadSizeBytes": 3226032,
+  "downloadSizeBytes": 3226026,
   "references": {
     "file": "references/references.json",
-    "sha256": "a21b2b74d0acf933712835c9f28d5279c8e345cbd5214740eddab70533a3d7ef",
+    "sha256": "9c88796e6ccc365539c3e69722fbf3dcca87dd8ddd34117c6d8e5a3898848a9b",
     "sizeBytes": 6224
   },
   "assessmentCategories": {
@@ -118,12 +118,12 @@
     {
       "id": "primary-care-acute-otitis-externa",
       "title": "Acute Otitis Externa",
-      "version": "0.1.0",
+      "version": "0.2.1",
       "file": "prescribing/primary-care/primary-care-acute-otitis-externa.json",
       "schema": "schema/prescribing-schema.json",
-      "sha256": "c0180154d8e432cc87f2b5aa1edf86b359a71eafedb3651396e1b268c0a2e757",
+      "sha256": "3428d58bde27c993d93594f9c643f522a38d6072df9b6ae89b09c41049b731e1",
       "schemaSha256": "27935e7331abb51ed1fe23541861b3904b5fb08608112bab81a925d837dbe1f3",
-      "sizeBytes": 3630,
+      "sizeBytes": 3624,
       "schemaSizeBytes": 11645,
       "attachmentsSizeBytes": 0
     },
