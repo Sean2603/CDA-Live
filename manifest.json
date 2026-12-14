@@ -1,15 +1,15 @@
 {
   "schemaVersion": 4,
-  "contentVersion": "0.0.7",
-  "updatedAt": "2026-12-06T20:32:43Z",
+  "contentVersion": "0.0.8",
+  "updatedAt": "2026-12-14T19:13:40Z",
   "appFeatureAvailability": {
     "version": "1.0.0",
     "file": "app_config/feature-availability.json",
     "schema": "schema/app-feature-availability-schema.json",
     "sha256": "77a0ed011811312eb4a1cfa519e3222beb9c415d66ccd4b256fb0b0de4b9bff1",
-    "schemaSha256": "89851584be4fe55af2f3dc75319f51a4ebcaa11613b3b4ccb6f906ac287086a6",
+    "schemaSha256": "388d786372a801567b45b3bfe87589df544d704bf372e3de8bda5b6935e80676",
     "sizeBytes": 780,
-    "schemaSizeBytes": 1417
+    "schemaSizeBytes": 1418
   },
   "emergencyRevocations": [
     {
@@ -24,7 +24,7 @@
     }
   ],
   "minimumAppVersion": "0.63.6",
-  "downloadSizeBytes": 3226031,
+  "downloadSizeBytes": 3226032,
   "references": {
     "file": "references/references.json",
     "sha256": "a21b2b74d0acf933712835c9f28d5279c8e345cbd5214740eddab70533a3d7ef",
