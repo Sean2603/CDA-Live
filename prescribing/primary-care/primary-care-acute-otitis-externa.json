@@ -2,7 +2,7 @@
   "id": "primary-care-acute-otitis-externa",
   "title": "Acute Otitis Externa",
   "aliases": [],
-  "version": "0.1.0",
+  "version": "0.2.1",
   "status": "active",
   "system": "Upper Respiratory Tract Infections",
   "category": "Ears",
@@ -11,12 +11,7 @@
   "changeSummary": "Initial transcription from Eolas Medical, Northern Ireland Primary Care Antimicrobial Guidelines (v5.119.0).",
   "effectiveFrom": null,
   "clinicalNotes": [
-    "An acetic acid 2% solution spray acts as an antibacterial and antifungal in the external ear canal and is available as the proprietary preparation (Earcalm) for patients to purchase as a self-treatment. It may be of use in mild otitis externa particularly where itch is a symptom, but in severe cases an anti-inflammatory with or without an anti-infective is required.",
-    "Debris in ear must be removed to allow topical medication to be absorbed effectively; this may require referral for suction removal.",
-    "Advise patient to keep ears dry and not to insert any implements into the ears. Prescribe analgesia as this may be a painful condition.",
-    "In recurrent infection, cotton wool and Vaseline plugs may be used to keep ears dry when washing or swimming as a preventative measure. Dispose after use.",
-    "Swab patient's ear and refer to an emergency ENT clinic if: persistent discharge or pain; diagnostic doubt as to condition of tympanic membrane; immunocompromised patient; poorly controlled diabetic patient; risk of malignant/necrotising otitis externa; patient does not respond to second-line treatment option.",
-    "NEVER use any forms of drops, including consecutive courses from any source, for more than 14 days as ototoxicity is cumulative and can be very rapid."
+    "- An acetic acid 2% solution spray acts as an antibacterial and antifungal in the external ear canal and is available as the proprietary preparation (Earcalm) for patients to purchase as a self-treatment. It may be of use in mild otitis externa particularly where itch is a symptom, but in severe cases an anti-inflammatory with or without an anti-infective is required.\n- Debris in ear must be removed to allow topical medication to be absorbed effectively; this may require referral for suction removal.\n- Advise patient to keep ears dry and not to insert any implements into the ears. Prescribe analgesia as this may be a painful condition.\n- In recurrent infection, cotton wool and Vaseline plugs may be used to keep ears dry when washing or swimming as a preventative measure. Dispose after use.\n- Swab patient's ear and refer to an emergency ENT clinic if: persistent discharge or pain; diagnostic doubt as to condition of tympanic membrane; immunocompromised patient; poorly controlled diabetic patient; risk of malignant/necrotising otitis externa; patient does not respond to second-line treatment option.\n**[[red:- NEVER use any forms of drops, including consecutive courses from any source, for more than 14 days as ototoxicity is cumulative and can be very rapid.]]**"
   ],
   "cautions": [
     "Never use any forms of drops, including consecutive courses from any source, for more than 14 days (ototoxicity is cumulative and can be very rapid)."
@@ -64,9 +59,9 @@
   "clinicalValidation": {
     "validated": true,
     "reviewedBy": "Sean McGrory",
-    "reviewedOn": "2026-12-06",
+    "reviewedOn": "2026-12-14",
     "reviewerRole": "tAPUC",
-    "nextReviewDue": "2028-12-06",
+    "nextReviewDue": "2028-12-14",
     "reviewNotes": "Review completed. No additional review comments recorded."
   },
   "attachments": [],
