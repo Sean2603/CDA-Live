@@ -97,6 +97,11 @@ jobs:
         working-directory: candidate
         run: python -I -B tool/validate_manifest_safety.py
 
+      - name: Revocations not dropped or weakened against base
+        id: amendments
+        working-directory: candidate
+        run: python -I -B tool/check_revocation_amendments.py ../trusted/manifest.json manifest.json
+
       - name: Manifest integrity and SHA-256 hashes
         id: manifest
         working-directory: candidate
@@ -121,12 +126,12 @@ jobs:
           RESULTS: >-
             ${{ steps.base.outcome }} ${{ steps.head.outcome }} ${{ steps.identity.outcome }} ${{ steps.python.outcome }}
             ${{ steps.deps.outcome }} ${{ steps.paths.outcome }} ${{ steps.recovery.outcome }} ${{ steps.overlay.outcome }}
-            ${{ steps.content.outcome }} ${{ steps.references.outcome }} ${{ steps.safety.outcome }} ${{ steps.manifest.outcome }}
+            ${{ steps.content.outcome }} ${{ steps.references.outcome }} ${{ steps.safety.outcome }} ${{ steps.amendments.outcome }} ${{ steps.manifest.outcome }}
             ${{ steps.tests.outcome }} ${{ steps.clean.outcome }}
         run: |
           n=0
           for r in $RESULTS; do n=$((n+1)); [ "$r" = success ] || { echo "Step outcome '$r' is not success."; exit 1; }; done
-          [ "$n" -eq 14 ] || { echo "Expected 14 step outcomes, got $n."; exit 1; }
+          [ "$n" -eq 15 ] || { echo "Expected 15 step outcomes, got $n."; exit 1; }
 
   gate:
     name: Validate clinical content

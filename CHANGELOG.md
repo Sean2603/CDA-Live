@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — CI: revocations not dropped or weakened (tooling, CI, safety)
+
+- New CI step "Revocations not dropped or weakened against base" runs `tool/check_revocation_amendments.py` against the base manifest and refuses a dropped entry, a narrowed window or a weakened action. Self-test: `tool/test_check_revocation_amendments.py`.
+- The gate's expected outcome count goes from 14 to 15.
+- The first pull request that adds the check cannot pass its own check because the base lacks the script, so it is waived once in GitHub.
+- Bumped CDA from `0.2.6` to `0.2.7`.
+
 ## 2026-12-14 — Feature availability schema requires all 10 features (schema)
 
 - `schema/app-feature-availability-schema.json`: `features` `minItems` raised from 9 to 10 (`maxItems` stays 10), so a feature file must list all 10 features. The live `app_config/feature-availability.json` already has 10 and passes; a 9-feature copy is refused.
