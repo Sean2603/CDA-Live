@@ -79,6 +79,7 @@
       "default": []
     },
     "assignments": {
+      "description": "Authoring metadata; the App does not use this (it uses each assessment's categoryIds).",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"

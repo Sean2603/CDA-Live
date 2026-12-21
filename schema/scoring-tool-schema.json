@@ -35,6 +35,7 @@
       "minLength": 1
     },
     "subtitle": {
+      "description": "Authoring metadata; the App stores this but shows it in the list only.",
       "type": "string",
       "minLength": 1
     },

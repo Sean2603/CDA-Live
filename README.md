@@ -82,6 +82,22 @@ python tool/sync_manifest.py --check
 - `sync_manifest.py --check`: checks that the manifest matches the content on disk.
 - CI only: `check_revocation_amendments.py` compares a pull request's manifest with the base and refuses a dropped emergency revocation, a narrowed window or a weakened action.
 
+## Known App read behaviour
+
+- Text is trimmed and empty list items are dropped, so list indexes can shift.
+- The `ent` icon is forced.
+- An `ageGroup` out of range becomes null.
+- Reliability is looked up by title.
+
+Authoring-only fields (stored by the App, not displayed unless noted; the schema descriptions say the same):
+
+- Blood panel: summary; subtitle shows in the list only.
+- Scoring tool: subtitle shows in the list only.
+- Prescribing: rank, effectiveFrom, updatedOn, changeSummary, conditionId.
+- Reference: accessed, relevantTopics, supersededBy, type, full organisation (shortOrganisation is shown).
+- Categories: `assignments` (the App uses each assessment's `categoryIds`).
+- Reference attachments (not parsed by the App).
+
 ## Adding content
 
 1. Create the item in CDM and move it through review and clinical validation.

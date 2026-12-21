@@ -25,6 +25,7 @@
       }
     },
     "attachments": {
+      "description": "Authoring metadata; the App does not parse this.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/clinicalAttachment"
@@ -69,6 +70,7 @@
           "minLength": 1
         },
         "organisation": {
+          "description": "Authoring metadata; the App stores this but does not display the full form (shortOrganisation is shown).",
           "type": "string",
           "minLength": 1
         },
@@ -85,6 +87,7 @@
           "minLength": 1
         },
         "type": {
+          "description": "Authoring metadata; the App stores this but does not display it.",
           "type": "string",
           "enum": [
             "guideline",
@@ -118,6 +121,7 @@
           "format": "date"
         },
         "accessed": {
+          "description": "Authoring metadata; the App stores this but does not display it.",
           "type": "string",
           "format": "date"
         },
@@ -153,12 +157,14 @@
           "format": "date"
         },
         "supersededBy": {
+          "description": "Authoring metadata; the App stores this but does not display it.",
           "$ref": "#/$defs/nullableNonEmptyString"
         },
         "notes": {
           "$ref": "#/$defs/nullableNonEmptyString"
         },
         "relevantTopics": {
+          "description": "Authoring metadata; the App stores this but does not display it.",
           "type": "array",
           "items": {
             "type": "string",

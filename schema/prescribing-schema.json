@@ -57,7 +57,7 @@
       ]
     },
     "conditionId": {
-      "description": "Shared stable ID for the same condition across care settings. Optional; absent means the pathway's own id.",
+      "description": "Shared stable ID for the same condition across care settings. Optional; absent means the pathway's own id. Authoring metadata; the App stores this but does not display it.",
       "type": "string",
       "pattern": "^[a-z0-9_-]+$"
     },
@@ -73,6 +73,7 @@
       "type": "string"
     },
     "updatedOn": {
+      "description": "Authoring metadata; the App stores this but does not display it.",
       "type": [
         "string",
         "null"
@@ -80,12 +81,14 @@
       "format": "date"
     },
     "changeSummary": {
+      "description": "Authoring metadata; the App stores this but does not display it.",
       "type": [
         "string",
         "null"
       ]
     },
     "effectiveFrom": {
+      "description": "Authoring metadata; the App stores this but does not display it.",
       "type": [
         "string",
         "null"
@@ -210,6 +213,7 @@
       ],
       "properties": {
         "rank": {
+          "description": "Authoring metadata; the App stores this but does not display it.",
           "type": "integer",
           "minimum": 1
         },
