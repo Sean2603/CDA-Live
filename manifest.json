@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
-  "contentVersion": "0.0.10",
-  "updatedAt": "2026-12-21T18:21:26Z",
+  "contentVersion": "0.0.11",
+  "updatedAt": "2026-12-22T15:04:13Z",
   "appFeatureAvailability": {
     "version": "1.0.0",
     "file": "app_config/feature-availability.json",
@@ -24,7 +24,7 @@
     }
   ],
   "minimumAppVersion": "0.63.6",
-  "downloadSizeBytes": 3226730,
+  "downloadSizeBytes": 3226948,
   "references": {
     "file": "references/references.json",
     "sha256": "9c88796e6ccc365539c3e69722fbf3dcca87dd8ddd34117c6d8e5a3898848a9b",
@@ -34,9 +34,9 @@
     "file": "categories/assessment-categories.json",
     "schema": "schema/assessment-categories-schema.json",
     "sha256": "de71e66f7e16b5a0683a8c7b4cd40fedc1d26c1270253d6c2183940924cd1f69",
-    "schemaSha256": "5f64b318caffcb770d0f8ae75c621d58f16d9bf68d855e2b2abdee7bd114f361",
+    "schemaSha256": "1f54be0889a8beb5ce64ae10a5cbb2f420ccedd3b21d7d1034167879d86395c2",
     "sizeBytes": 275,
-    "schemaSizeBytes": 6343,
+    "schemaSizeBytes": 6384,
     "items": [
       {
         "id": "uncategorised",
@@ -57,9 +57,9 @@
       "file": "scoring_tools/centor-criteria.json",
       "schema": "schema/scoring-tool-schema.json",
       "sha256": "43f9775037986e30c5921da605262d4c4a999a26a4adaa0eec755959ce19fa29",
-      "schemaSha256": "9849889178bb1c6f3666123c199abf0f1b107066e18643c692fb34e8dd75373e",
+      "schemaSha256": "922ff9ca4ca69b6559397dc9918188855d171efac398c11fd091b62cde044d96",
       "sizeBytes": 5883,
-      "schemaSizeBytes": 21570,
+      "schemaSizeBytes": 21562,
       "attachmentsSizeBytes": 0
     },
     {
@@ -69,9 +69,9 @@
       "file": "scoring_tools/feverpain.json",
       "schema": "schema/scoring-tool-schema.json",
       "sha256": "1c327945719ce489f7565b6452537514e2e18e95ba8bc09978dfa855333b3568",
-      "schemaSha256": "9849889178bb1c6f3666123c199abf0f1b107066e18643c692fb34e8dd75373e",
+      "schemaSha256": "922ff9ca4ca69b6559397dc9918188855d171efac398c11fd091b62cde044d96",
       "sizeBytes": 7202,
-      "schemaSizeBytes": 21570,
+      "schemaSizeBytes": 21562,
       "attachmentsSizeBytes": 0
     },
     {
@@ -81,9 +81,9 @@
       "file": "scoring_tools/perc-rule.json",
       "schema": "schema/scoring-tool-schema.json",
       "sha256": "83ebd5be91277129f07adbff6ac6747a6507a221c12108a9d8880d1048deffa2",
-      "schemaSha256": "9849889178bb1c6f3666123c199abf0f1b107066e18643c692fb34e8dd75373e",
+      "schemaSha256": "922ff9ca4ca69b6559397dc9918188855d171efac398c11fd091b62cde044d96",
       "sizeBytes": 8898,
-      "schemaSizeBytes": 21570,
+      "schemaSizeBytes": 21562,
       "attachmentsSizeBytes": 0
     }
   ],
@@ -95,9 +95,9 @@
       "file": "blood_panels/c-reactive-protein.json",
       "schema": "schema/blood-panel-schema.json",
       "sha256": "c17c40ebb831b4ecc06ae45db721c9af870490e2b7c2cb016aeab57666caf710",
-      "schemaSha256": "0ff640072d450411f325cb388a477e9d0a6e23504ca5bbe0688d1cbb64de681d",
+      "schemaSha256": "7c8768155a3f44cbee2bef1ad2542edb6b0858f86467e862182396686e1ce0f3",
       "sizeBytes": 13117,
-      "schemaSizeBytes": 18721,
+      "schemaSizeBytes": 18754,
       "attachmentsSizeBytes": 0
     },
     {
@@ -107,9 +107,9 @@
       "file": "blood_panels/lipid-profile.json",
       "schema": "schema/blood-panel-schema.json",
       "sha256": "d962aec482142f6b4c52c543c40079c79d22ec21da174b391246460d7cb8386a",
-      "schemaSha256": "0ff640072d450411f325cb388a477e9d0a6e23504ca5bbe0688d1cbb64de681d",
+      "schemaSha256": "7c8768155a3f44cbee2bef1ad2542edb6b0858f86467e862182396686e1ce0f3",
       "sizeBytes": 14638,
-      "schemaSizeBytes": 18721,
+      "schemaSizeBytes": 18754,
       "attachmentsSizeBytes": 3100287
     }
   ],
@@ -122,9 +122,9 @@
       "file": "prescribing/primary-care/primary-care-acute-otitis-externa.json",
       "schema": "schema/prescribing-schema.json",
       "sha256": "3428d58bde27c993d93594f9c643f522a38d6072df9b6ae89b09c41049b731e1",
-      "schemaSha256": "7f34097963533c50ad84ee81bbfc2b34a157458ff8ae1a2b3f758bdc29a4a968",
+      "schemaSha256": "e58fff6fe79b737f328731b57fd46b761ffc72810e029f4046bc14c1566fb404",
       "sizeBytes": 3624,
-      "schemaSizeBytes": 12070,
+      "schemaSizeBytes": 12263,
       "attachmentsSizeBytes": 0
     },
     {
@@ -134,9 +134,9 @@
       "file": "prescribing/primary-care/primary-care-acute-prostatitis.json",
       "schema": "schema/prescribing-schema.json",
       "sha256": "407fccff1c6153a8d5291857e547658f45aebe098ec6027289364e754799635e",
-      "schemaSha256": "7f34097963533c50ad84ee81bbfc2b34a157458ff8ae1a2b3f758bdc29a4a968",
+      "schemaSha256": "e58fff6fe79b737f328731b57fd46b761ffc72810e029f4046bc14c1566fb404",
       "sizeBytes": 2934,
-      "schemaSizeBytes": 12070,
+      "schemaSizeBytes": 12263,
       "attachmentsSizeBytes": 0
     },
     {
@@ -146,9 +146,9 @@
       "file": "prescribing/primary-care/primary-care-pyelonephritis-children.json",
       "schema": "schema/prescribing-schema.json",
       "sha256": "ade466f25f6b353716324c6244abeee0078a04bcdcc21988a8bc7ac545756784",
-      "schemaSha256": "7f34097963533c50ad84ee81bbfc2b34a157458ff8ae1a2b3f758bdc29a4a968",
+      "schemaSha256": "e58fff6fe79b737f328731b57fd46b761ffc72810e029f4046bc14c1566fb404",
       "sizeBytes": 3584,
-      "schemaSizeBytes": 12070,
+      "schemaSizeBytes": 12263,
       "attachmentsSizeBytes": 0
     },
     {
@@ -158,9 +158,9 @@
       "file": "prescribing/primary-care/primary-care-sore-throat-acute.json",
       "schema": "schema/prescribing-schema.json",
       "sha256": "d664f5bfe234c644edcbb04cf0fc0ff4a3c433dc55f5cdcf6819d560ac9f0344",
-      "schemaSha256": "7f34097963533c50ad84ee81bbfc2b34a157458ff8ae1a2b3f758bdc29a4a968",
+      "schemaSha256": "e58fff6fe79b737f328731b57fd46b761ffc72810e029f4046bc14c1566fb404",
       "sizeBytes": 5780,
-      "schemaSizeBytes": 12070,
+      "schemaSizeBytes": 12263,
       "attachmentsSizeBytes": 0
     }
   ],

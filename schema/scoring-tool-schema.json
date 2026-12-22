@@ -35,7 +35,7 @@
       "minLength": 1
     },
     "subtitle": {
-      "description": "Authoring metadata; the App stores this but shows it in the list only.",
+      "description": "Shown by the App in the scoring tool list and used for search.",
       "type": "string",
       "minLength": 1
     },

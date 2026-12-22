@@ -57,7 +57,7 @@
       ]
     },
     "conditionId": {
-      "description": "Shared stable ID for the same condition across care settings. Optional; absent means the pathway's own id. Authoring metadata; the App stores this but does not display it.",
+      "description": "Shared stable ID for the same condition across care settings. Optional; absent means the pathway's own id. Used by the App to link medications to pathways; not displayed.",
       "type": "string",
       "pattern": "^[a-z0-9_-]+$"
     },
@@ -73,7 +73,7 @@
       "type": "string"
     },
     "updatedOn": {
-      "description": "Authoring metadata; the App stores this but does not display it.",
+      "description": "Not displayed by the App from this file. The App's Updates screen reads updatedOn from the manifest entry, which the manifest generator does not fill from this field.",
       "type": [
         "string",
         "null"
@@ -81,14 +81,14 @@
       "format": "date"
     },
     "changeSummary": {
-      "description": "Authoring metadata; the App stores this but does not display it.",
+      "description": "Not displayed by the App from this file. The App's Updates screen reads changeSummary from the manifest entry, which the manifest generator does not fill from this field.",
       "type": [
         "string",
         "null"
       ]
     },
     "effectiveFrom": {
-      "description": "Authoring metadata; the App stores this but does not display it.",
+      "description": "Read and date-checked by the App but not displayed.",
       "type": [
         "string",
         "null"
@@ -213,7 +213,7 @@
       ],
       "properties": {
         "rank": {
-          "description": "Authoring metadata; the App stores this but does not display it.",
+          "description": "Used by the App to order regimens; the number is not displayed.",
           "type": "integer",
           "minimum": 1
         },

@@ -79,7 +79,7 @@
       "default": []
     },
     "assignments": {
-      "description": "Authoring metadata; the App does not use this (it uses each assessment's categoryIds).",
+      "description": "Not read by the App directly. The manifest generator copies it into each assessment's manifest categoryIds, which the App uses.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"

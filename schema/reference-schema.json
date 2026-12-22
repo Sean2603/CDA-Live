@@ -25,7 +25,7 @@
       }
     },
     "attachments": {
-      "description": "Authoring metadata; the App does not parse this.",
+      "description": "Not parsed by the App.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/clinicalAttachment"
@@ -70,7 +70,7 @@
           "minLength": 1
         },
         "organisation": {
-          "description": "Authoring metadata; the App stores this but does not display the full form (shortOrganisation is shown).",
+          "description": "Read by the App but not displayed (shortOrganisation is shown).",
           "type": "string",
           "minLength": 1
         },
@@ -87,7 +87,7 @@
           "minLength": 1
         },
         "type": {
-          "description": "Authoring metadata; the App stores this but does not display it.",
+          "description": "Read by the App but not displayed.",
           "type": "string",
           "enum": [
             "guideline",
@@ -121,7 +121,7 @@
           "format": "date"
         },
         "accessed": {
-          "description": "Authoring metadata; the App stores this but does not display it.",
+          "description": "Shown by the App in the assessment guide reference details.",
           "type": "string",
           "format": "date"
         },
@@ -157,14 +157,14 @@
           "format": "date"
         },
         "supersededBy": {
-          "description": "Authoring metadata; the App stores this but does not display it.",
+          "description": "Shown by the App in the assessment guide reference details as 'Replaced by' when reviewStatus is superseded and the id resolves.",
           "$ref": "#/$defs/nullableNonEmptyString"
         },
         "notes": {
           "$ref": "#/$defs/nullableNonEmptyString"
         },
         "relevantTopics": {
-          "description": "Authoring metadata; the App stores this but does not display it.",
+          "description": "Read by the App but not displayed.",
           "type": "array",
           "items": {
             "type": "string",

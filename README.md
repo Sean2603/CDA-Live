@@ -84,19 +84,20 @@ python tool/sync_manifest.py --check
 
 ## Known App read behaviour
 
-- Text is trimmed and empty list items are dropped, so list indexes can shift.
-- The `ent` icon is forced.
-- An `ageGroup` out of range becomes null.
-- Reliability is looked up by title.
+- Medication, prescribing and procedure lists are trimmed and empty items dropped, so list indexes can shift. Shared Learning lists drop empty items without trimming. Assessment guide and reference lists are read as written.
+- The `ent` category gets the `ent` icon only when its `iconKey` is missing or `general`.
+- A regimen `ageGroup` other than `adult`, `child` or `both` becomes null.
+- Scoring tool and blood panel reliability is looked up by title.
 
-Authoring-only fields (stored by the App, not displayed unless noted; the schema descriptions say the same):
+Fields with limited or no display (the schema descriptions say the same where noted there):
 
-- Blood panel: summary; subtitle shows in the list only.
-- Scoring tool: subtitle shows in the list only.
-- Prescribing: rank, effectiveFrom, updatedOn, changeSummary, conditionId.
-- Reference: accessed, relevantTopics, supersededBy, type, full organisation (shortOrganisation is shown).
-- Categories: `assignments` (the App uses each assessment's `categoryIds`).
-- Reference attachments (not parsed by the App).
+- Blood panel: `subtitle` is shown in the list and searched; `summary` is used for search only.
+- Scoring tool: `subtitle` is shown in the list and searched.
+- Scoring tool `results` of a `pathway-reference` tool: used for search only.
+- Prescribing: `rank` orders regimens and `conditionId` links medications to pathways (both used, not displayed); `effectiveFrom` is date-checked, not displayed.
+- Prescribing `updatedOn` and `changeSummary`: not displayed from the content file. The Updates screen reads these names from manifest entries, which `sync_manifest.py` does not fill from the file.
+- Reference: `accessed` is shown, and `supersededBy` is shown as "Replaced by" when `reviewStatus` is `superseded` and the id resolves (both in assessment guide reference details only). `relevantTopics`, `type` and `organisation` are not displayed (`shortOrganisation` is shown). `attachments` are not parsed.
+- Categories: `assignments` is not read by the App directly; `sync_manifest.py` copies it into each assessment's manifest `categoryIds`, which the App uses.
 
 ## Adding content
 
