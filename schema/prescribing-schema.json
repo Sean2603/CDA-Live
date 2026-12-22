@@ -73,7 +73,7 @@
       "type": "string"
     },
     "updatedOn": {
-      "description": "Not displayed by the App from this file. The App's Updates screen reads updatedOn from the manifest entry, which the manifest generator does not fill from this field.",
+      "description": "Not displayed by the App from this file. The manifest generator copies updatedOn into the manifest entry, which the App's Updates screen reads.",
       "type": [
         "string",
         "null"
@@ -81,7 +81,7 @@
       "format": "date"
     },
     "changeSummary": {
-      "description": "Not displayed by the App from this file. The App's Updates screen reads changeSummary from the manifest entry, which the manifest generator does not fill from this field.",
+      "description": "Not displayed by the App from this file. The manifest generator copies changeSummary into the manifest entry, which the App's Updates screen reads.",
       "type": [
         "string",
         "null"

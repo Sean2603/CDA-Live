@@ -95,7 +95,7 @@ Fields with limited or no display (the schema descriptions say the same where no
 - Scoring tool: `subtitle` is shown in the list and searched.
 - Scoring tool `results` of a `pathway-reference` tool: used for search only.
 - Prescribing: `rank` orders regimens and `conditionId` links medications to pathways (both used, not displayed); `effectiveFrom` is date-checked, not displayed.
-- Prescribing `updatedOn` and `changeSummary`: not displayed from the content file. The Updates screen reads these names from manifest entries, which `sync_manifest.py` does not fill from the file.
+- Prescribing and medication `updatedOn` and `changeSummary`: not displayed from the content file. `sync_manifest.py` copies them into manifest entries, which the Updates screen reads. An item appears there only when it has `updatedOn`.
 - Reference: `accessed` is shown, and `supersededBy` is shown as "Replaced by" when `reviewStatus` is `superseded` and the id resolves (both in assessment guide reference details only). `relevantTopics`, `type` and `organisation` are not displayed (`shortOrganisation` is shown). `attachments` are not parsed.
 - Categories: `assignments` is not read by the App directly; `sync_manifest.py` copies it into each assessment's manifest `categoryIds`, which the App uses.
 

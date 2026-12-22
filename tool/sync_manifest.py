@@ -5,7 +5,7 @@ import json
 import re
 import subprocess
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -213,6 +213,30 @@ def governed_assessment_assignments(categories_document: dict) -> dict[str, list
     return assignments
 
 
+def update_feed_fields(item: dict, item_path: Path) -> dict:
+    """updatedOn and changeSummary for the App's Updates screen; a key with no value is omitted.
+
+    The App throws on an updatedOn it cannot parse and rejects the whole manifest, so refuse here.
+    """
+    fields = {}
+    updated_on = item.get("updatedOn")
+    if updated_on is not None:
+        try:
+            if not (isinstance(updated_on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", updated_on, re.ASCII)):
+                raise ValueError
+            date.fromisoformat(updated_on)
+        except ValueError:
+            raise SystemExit(f"{item_path} has an invalid updatedOn (need a real YYYY-MM-DD date): {updated_on!r}")
+        fields["updatedOn"] = updated_on
+    summary = item.get("changeSummary")
+    if summary is not None:
+        if not isinstance(summary, str):
+            raise SystemExit(f"{item_path} has a changeSummary that is not text.")
+        if summary.strip():
+            fields["changeSummary"] = summary
+    return fields
+
+
 def build_entries(
     directory: Path,
     schema_path: Path,
@@ -267,6 +291,7 @@ def build_entries(
                     download_size_bytes(path) for path in attachments
                 ),
                 **generated_metadata,
+                **update_feed_fields(item, item_path),
                 **{
                     k: v
                     for k, v in previous.items()
@@ -283,6 +308,8 @@ def build_entries(
                         "schemaSizeBytes",
                         "attachmentsSizeBytes",
                         "categoryIds",
+                        "updatedOn",
+                        "changeSummary",
                     }
                 },
             }

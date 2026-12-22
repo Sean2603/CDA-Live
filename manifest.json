@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
-  "contentVersion": "0.0.11",
-  "updatedAt": "2026-12-22T15:04:13Z",
+  "contentVersion": "0.0.12",
+  "updatedAt": "2026-12-22T15:40:44Z",
   "appFeatureAvailability": {
     "version": "1.0.0",
     "file": "app_config/feature-availability.json",
@@ -24,7 +24,7 @@
     }
   ],
   "minimumAppVersion": "0.63.6",
-  "downloadSizeBytes": 3226948,
+  "downloadSizeBytes": 3226902,
   "references": {
     "file": "references/references.json",
     "sha256": "9c88796e6ccc365539c3e69722fbf3dcca87dd8ddd34117c6d8e5a3898848a9b",
@@ -122,10 +122,12 @@
       "file": "prescribing/primary-care/primary-care-acute-otitis-externa.json",
       "schema": "schema/prescribing-schema.json",
       "sha256": "3428d58bde27c993d93594f9c643f522a38d6072df9b6ae89b09c41049b731e1",
-      "schemaSha256": "e58fff6fe79b737f328731b57fd46b761ffc72810e029f4046bc14c1566fb404",
+      "schemaSha256": "4fb99686a76aa113cdf42cf6b021006eb0e19464554ee8b0e345a5ed2c3ce31e",
       "sizeBytes": 3624,
-      "schemaSizeBytes": 12263,
-      "attachmentsSizeBytes": 0
+      "schemaSizeBytes": 12217,
+      "attachmentsSizeBytes": 0,
+      "updatedOn": "2026-12-06",
+      "changeSummary": "Initial transcription from Eolas Medical, Northern Ireland Primary Care Antimicrobial Guidelines (v5.119.0)."
     },
     {
       "id": "primary-care-acute-prostatitis",
@@ -134,10 +136,12 @@
       "file": "prescribing/primary-care/primary-care-acute-prostatitis.json",
       "schema": "schema/prescribing-schema.json",
       "sha256": "407fccff1c6153a8d5291857e547658f45aebe098ec6027289364e754799635e",
-      "schemaSha256": "e58fff6fe79b737f328731b57fd46b761ffc72810e029f4046bc14c1566fb404",
+      "schemaSha256": "4fb99686a76aa113cdf42cf6b021006eb0e19464554ee8b0e345a5ed2c3ce31e",
       "sizeBytes": 2934,
-      "schemaSizeBytes": 12263,
-      "attachmentsSizeBytes": 0
+      "schemaSizeBytes": 12217,
+      "attachmentsSizeBytes": 0,
+      "updatedOn": "2026-12-06",
+      "changeSummary": "Initial transcription from Eolas Medical, Northern Ireland Primary Care Antimicrobial Guidelines (v5.119.0)."
     },
     {
       "id": "primary-care-pyelonephritis-children",
@@ -146,10 +150,12 @@
       "file": "prescribing/primary-care/primary-care-pyelonephritis-children.json",
       "schema": "schema/prescribing-schema.json",
       "sha256": "ade466f25f6b353716324c6244abeee0078a04bcdcc21988a8bc7ac545756784",
-      "schemaSha256": "e58fff6fe79b737f328731b57fd46b761ffc72810e029f4046bc14c1566fb404",
+      "schemaSha256": "4fb99686a76aa113cdf42cf6b021006eb0e19464554ee8b0e345a5ed2c3ce31e",
       "sizeBytes": 3584,
-      "schemaSizeBytes": 12263,
-      "attachmentsSizeBytes": 0
+      "schemaSizeBytes": 12217,
+      "attachmentsSizeBytes": 0,
+      "updatedOn": "2026-12-06",
+      "changeSummary": "Initial transcription from Eolas Medical, Northern Ireland Primary Care Antimicrobial Guidelines (v5.119.0)."
     },
     {
       "id": "primary-care-sore-throat-acute",
@@ -158,10 +164,12 @@
       "file": "prescribing/primary-care/primary-care-sore-throat-acute.json",
       "schema": "schema/prescribing-schema.json",
       "sha256": "d664f5bfe234c644edcbb04cf0fc0ff4a3c433dc55f5cdcf6819d560ac9f0344",
-      "schemaSha256": "e58fff6fe79b737f328731b57fd46b761ffc72810e029f4046bc14c1566fb404",
+      "schemaSha256": "4fb99686a76aa113cdf42cf6b021006eb0e19464554ee8b0e345a5ed2c3ce31e",
       "sizeBytes": 5780,
-      "schemaSizeBytes": 12263,
-      "attachmentsSizeBytes": 0
+      "schemaSizeBytes": 12217,
+      "attachmentsSizeBytes": 0,
+      "updatedOn": "2026-12-06",
+      "changeSummary": "Initial transcription from Eolas Medical, Northern Ireland Primary Care Antimicrobial Guidelines (v5.119.0)."
     }
   ],
   "procedures": [],
