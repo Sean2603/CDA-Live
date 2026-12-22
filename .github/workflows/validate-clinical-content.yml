@@ -114,6 +114,11 @@ jobs:
           set -eu
           for t in tool/test_*.py; do python -I -B "$t"; done
 
+      - name: Remote engine parity cases
+        id: remote_engines
+        working-directory: candidate
+        run: python -I -B tool/validate_remote_engines.py
+
       - name: Validators changed nothing
         id: clean
         run: |
@@ -127,11 +132,11 @@ jobs:
             ${{ steps.base.outcome }} ${{ steps.head.outcome }} ${{ steps.identity.outcome }} ${{ steps.python.outcome }}
             ${{ steps.deps.outcome }} ${{ steps.paths.outcome }} ${{ steps.recovery.outcome }} ${{ steps.overlay.outcome }}
             ${{ steps.content.outcome }} ${{ steps.references.outcome }} ${{ steps.safety.outcome }} ${{ steps.amendments.outcome }} ${{ steps.manifest.outcome }}
-            ${{ steps.tests.outcome }} ${{ steps.clean.outcome }}
+            ${{ steps.tests.outcome }} ${{ steps.remote_engines.outcome }} ${{ steps.clean.outcome }}
         run: |
           n=0
           for r in $RESULTS; do n=$((n+1)); [ "$r" = success ] || { echo "Step outcome '$r' is not success."; exit 1; }; done
-          [ "$n" -eq 15 ] || { echo "Expected 15 step outcomes, got $n."; exit 1; }
+          [ "$n" -eq 16 ] || { echo "Expected 16 step outcomes, got $n."; exit 1; }
 
   gate:
     name: Validate clinical content

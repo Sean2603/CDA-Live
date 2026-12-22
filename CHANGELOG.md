@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 — CI: remote engine parity cases (tooling, CI)
+
+- New CI step "Remote engine parity cases" runs `tool/validate_remote_engines.py` against the candidate tree. It is a new step in the "Validate clinical content" workflow, so a failing parity case blocks the gate.
+- The gate's expected outcome count goes from 15 to 16.
+- No schema, content or `manifest.json` change. README lists the script as a CI-only check.
+- Bumped CDA from `0.2.12` to `0.2.13`.
+
 ## 2026-12-22 — Update date and change summary carried into the manifest (tooling, contract)
 
 - `sync_manifest.py` copies `updatedOn` and `changeSummary` from each content file into its manifest entry, so items with an update date appear on the App's Updates screen. A key with no value is omitted; an invalid date stops generation.

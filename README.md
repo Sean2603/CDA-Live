@@ -81,6 +81,7 @@ python tool/sync_manifest.py --check
 - `validate_manifest_safety.py`: checks the manifest's update policy and emergency revocation controls.
 - `sync_manifest.py --check`: checks that the manifest matches the content on disk.
 - CI only: `check_revocation_amendments.py` compares a pull request's manifest with the base and refuses a dropped emergency revocation, a narrowed window or a weakened action.
+- CI only: `validate_remote_engines.py` runs the remote-engine parity cases for scoring tools and blood calculations.
 
 ## Known App read behaviour
 
