@@ -1,0 +1,296 @@
+{
+  "family": "identifiers",
+  "type": "any",
+  "cases": [
+    {
+      "id": "panel-id-01-accept",
+      "check": "blood-panel-id",
+      "input": {
+        "value": "fixture-panel"
+      },
+      "expect": "accept",
+      "rule": "blood-panel-id-pattern"
+    },
+    {
+      "id": "panel-id-02-accept",
+      "check": "blood-panel-id",
+      "input": {
+        "value": "u-e-1"
+      },
+      "expect": "accept",
+      "rule": "blood-panel-id-pattern"
+    },
+    {
+      "id": "panel-id-03-reject",
+      "check": "blood-panel-id",
+      "input": {
+        "value": "Fixture-Panel"
+      },
+      "expect": "reject",
+      "rule": "blood-panel-id-pattern"
+    },
+    {
+      "id": "panel-id-04-reject",
+      "check": "blood-panel-id",
+      "input": {
+        "value": "fixture_panel"
+      },
+      "expect": "reject",
+      "rule": "blood-panel-id-pattern"
+    },
+    {
+      "id": "panel-id-05-reject",
+      "check": "blood-panel-id",
+      "input": {
+        "value": "fixture panel"
+      },
+      "expect": "reject",
+      "rule": "blood-panel-id-pattern"
+    },
+    {
+      "id": "panel-id-06-reject",
+      "check": "blood-panel-id",
+      "input": {
+        "value": ""
+      },
+      "expect": "reject",
+      "rule": "blood-panel-id-pattern"
+    },
+    {
+      "id": "panel-id-07-reject",
+      "check": "blood-panel-id",
+      "input": {
+        "value": "fixture.panel"
+      },
+      "expect": "reject",
+      "rule": "blood-panel-id-pattern"
+    },
+    {
+      "id": "prominent-url-01-accept",
+      "check": "prominent-url",
+      "input": {
+        "value": "https://example.org/a"
+      },
+      "expect": "accept",
+      "rule": "prominent-url-host"
+    },
+    {
+      "id": "prominent-url-02-accept",
+      "check": "prominent-url",
+      "input": {
+        "value": "http://example.org"
+      },
+      "expect": "accept",
+      "rule": "prominent-url-host"
+    },
+    {
+      "id": "prominent-url-03-reject",
+      "check": "prominent-url",
+      "input": {
+        "value": "ftp://example.org"
+      },
+      "expect": "reject",
+      "rule": "prominent-url-host"
+    },
+    {
+      "id": "prominent-url-04-reject",
+      "check": "prominent-url",
+      "input": {
+        "value": "https://"
+      },
+      "expect": "reject",
+      "rule": "prominent-url-host"
+    },
+    {
+      "id": "prominent-url-05-reject",
+      "check": "prominent-url",
+      "input": {
+        "value": "http:///path"
+      },
+      "expect": "reject",
+      "rule": "prominent-url-host"
+    },
+    {
+      "id": "prominent-url-06-reject",
+      "check": "prominent-url",
+      "input": {
+        "value": "javascript:alert(1)"
+      },
+      "expect": "reject",
+      "rule": "prominent-url-host"
+    },
+    {
+      "id": "prominent-url-07-reject",
+      "check": "prominent-url",
+      "input": {
+        "value": "example.org"
+      },
+      "expect": "reject",
+      "rule": "prominent-url-host"
+    },
+    {
+      "id": "prominent-url-08-reject",
+      "check": "prominent-url",
+      "input": {
+        "value": "HTTP://example.org"
+      },
+      "expect": "reject",
+      "rule": "prominent-url-host"
+    },
+    {
+      "id": "prominent-url-09-reject",
+      "check": "prominent-url",
+      "input": {
+        "value": "https://exa mple.org"
+      },
+      "expect": "reject",
+      "rule": "prominent-url-host",
+      "divergence": {
+        "cda": "accept",
+        "cdm": "accept",
+        "app": "accept",
+        "note": "CDA regex only checks the prefix, so an embedded space passes; CDM and the App mirror it; tightening is DECISION-PENDING (Q-317)"
+      }
+    },
+    {
+      "id": "attachment-width-01-accept",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "width",
+        "value": 1
+      },
+      "expect": "accept",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-width-02-accept",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "width",
+        "value": 640
+      },
+      "expect": "accept",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-width-03-accept",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "width",
+        "value": null
+      },
+      "expect": "accept",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-width-04-reject",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "width",
+        "value": 0
+      },
+      "expect": "reject",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-width-05-reject",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "width",
+        "value": -1
+      },
+      "expect": "reject",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-width-06-reject",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "width",
+        "value": 1.5
+      },
+      "expect": "reject",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-width-07-reject",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "width",
+        "value": "10"
+      },
+      "expect": "reject",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-height-08-accept",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "height",
+        "value": 1
+      },
+      "expect": "accept",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-height-09-accept",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "height",
+        "value": 640
+      },
+      "expect": "accept",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-height-10-accept",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "height",
+        "value": null
+      },
+      "expect": "accept",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-height-11-reject",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "height",
+        "value": 0
+      },
+      "expect": "reject",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-height-12-reject",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "height",
+        "value": -1
+      },
+      "expect": "reject",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-height-13-reject",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "height",
+        "value": 1.5
+      },
+      "expect": "reject",
+      "rule": "attachment-dimension-min-1"
+    },
+    {
+      "id": "attachment-height-14-reject",
+      "check": "attachment-dimension",
+      "input": {
+        "field": "height",
+        "value": "10"
+      },
+      "expect": "reject",
+      "rule": "attachment-dimension-min-1"
+    }
+  ]
+}

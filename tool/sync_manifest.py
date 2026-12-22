@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
@@ -529,7 +530,10 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
+    parser.add_argument("--base-ref", help="With --check: Git ref of the base; a manifest that differs from it must have a higher contentVersion.")
     args = parser.parse_args()
+    if args.base_ref and not args.check:
+        parser.error("--base-ref is only used with --check")
 
     current = load_json(MANIFEST_PATH)
     generated, semantic_changed = build_manifest(current)
@@ -540,6 +544,28 @@ def main() -> None:
             raise SystemExit(
                 "manifest.json is not synchronised. Publish through the CDM Content Manager so the manifest is generated once in the controlled batch."
             )
+        if args.base_ref:
+            try:
+                # merge-base, not the base tip: a base that moved after the PR branched must not look like a PR change
+                merge_base = subprocess.run(
+                    ["git", "-C", str(ROOT), "merge-base", args.base_ref, "HEAD"],
+                    check=True, capture_output=True,
+                ).stdout.decode("utf-8").strip()
+                base = json.loads(subprocess.run(
+                    ["git", "-C", str(ROOT), "show", f"{merge_base}:manifest.json"],
+                    check=True, capture_output=True,
+                ).stdout.decode("utf-8"))
+            except (subprocess.CalledProcessError, ValueError) as exc:
+                raise SystemExit(f"cannot read manifest.json at base ref {args.base_ref!r}: {exc}")
+            # Revocations, update policy and updatedAt are applied by the app at an equal contentVersion
+            # (and --write never bumps for them), so they do not need a bump. Everything else, including
+            # minimumAppVersion and clinicalNotices, does.
+            unversioned = {"contentVersion", "updatedAt", "emergencyRevocations", "updatePolicy"}
+            if {k: v for k, v in base.items() if k not in unversioned} != {k: v for k, v in current.items() if k not in unversioned} and semver_parts(str(current.get("contentVersion"))) <= semver_parts(str(base.get("contentVersion"))):
+                raise SystemExit(
+                    f"manifest.json differs from base but contentVersion {current.get('contentVersion')} "
+                    f"is not greater than base {base.get('contentVersion')}; the app only updates on a higher contentVersion."
+                )
         print(
             "manifest.json verified: deterministic and synchronised; "
             f"contentVersion={generated['contentVersion']}"

@@ -93,6 +93,7 @@ if not isinstance(revocations, list):
     # Contract (2026-12-10): missing, null and non-array are all invalid; [] is valid.
     errors.append("emergencyRevocations must be an array")
     revocations = []
+seen_keys = {}
 for i, item in enumerate(revocations):
     prefix = f"emergencyRevocations[{i}]"
     if not isinstance(item, dict):
@@ -130,6 +131,14 @@ for i, item in enumerate(revocations):
             if tuple(map(int, low.split("."))) > tuple(map(int, high.split("."))):
                 errors.append(f"{prefix}.affectedVersions.minimum is after maximum")
     check_date_time(item.get("effectiveFrom"), f"{prefix}.effectiveFrom", errors)
+    # Same key as check_revocation_amendments.py: a duplicate would make every later PR refuse.
+    window = versions if isinstance(versions, dict) else {}
+    dup_key = (item.get("contentType"), item.get("contentId"), window.get("minimum"), window.get("maximum"))
+    if all(isinstance(part, str) for part in dup_key):
+        if dup_key in seen_keys:
+            errors.append(f"{prefix} duplicates emergencyRevocations[{seen_keys[dup_key]}] (same contentType, contentId and window)")
+        else:
+            seen_keys[dup_key] = i
 
 if errors:
     print("Manifest safety validation failed:")

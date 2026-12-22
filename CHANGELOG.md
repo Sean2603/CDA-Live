@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-22 — Publication checks tightened (tooling, safety)
+
+- A content file name must match its id, so a published item cannot be moved to a new path to skip the version check.
+- `sync_manifest.py --check --base-ref` refuses changed content without a higher manifest `contentVersion`.
+- The revocation amendment check also refuses a lowered `minimumAppVersion` or a weakened update policy.
+- Manifest safety validation refuses two revocations with the same type, id and window.
+- New tooling tests and contract fixtures. No schema or content change.
+- Cross-repo: CDM matches the identifier and required-field rules in 0.172.1; CDM emergency pull-request checks and the App duplicate-revocation check are still to be done.
+- Bumped CDA from `0.2.9` to `0.2.10`.
+
 ## 2026-12-21 — Schema descriptions mark authoring-only fields (schema, docs)
 
 - Description-only edits in `assessment-categories-schema.json`, `blood-panel-schema.json`, `prescribing-schema.json`, `reference-schema.json` and `scoring-tool-schema.json` state which fields the App stores but does not display. No rule, field or enum changed.

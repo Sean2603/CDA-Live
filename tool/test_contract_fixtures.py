@@ -6,10 +6,18 @@ import json
 import sys
 from pathlib import Path
 
+from jsonschema import Draft202012Validator
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate_content as v
 
 FIXTURES = Path(__file__).resolve().parent / "contract-fixtures"
+_PANEL = json.loads((v.ROOT / "schema" / "blood-panel-schema.json").read_text(encoding="utf-8"))
+
+
+def _schema_accepts(subschema: dict, value) -> bool:
+    # $defs is carried over so any $ref inside the subschema still resolves.
+    return Draft202012Validator({**subschema, "$defs": _PANEL.get("$defs", {})}).is_valid(value)
 
 
 def run_check(check: str, inp: dict) -> bool:
@@ -24,6 +32,12 @@ def run_check(check: str, inp: dict) -> bool:
         return v.parse_rfc3339(inp["value"]) is not None
     elif check == "calendar-date":
         return v.is_calendar_date(inp["value"])
+    elif check == "blood-panel-id":
+        return _schema_accepts(_PANEL["properties"]["id"], inp["value"])
+    elif check == "attachment-dimension":
+        return _schema_accepts(_PANEL["$defs"]["clinicalAttachment"]["properties"][inp["field"]], inp["value"])
+    elif check == "prominent-url":
+        v._validate_prominent_resources({"prominentResources": [{"sourceType": "url", "url": inp["value"]}]}, Path("fixture"), errors)
     else:
         raise SystemExit(f"unknown check: {check}")
     return not errors
@@ -49,7 +63,7 @@ def main() -> int:
                 want = case["pinned"]["cda"]
             else:
                 want = case["expect"]
-            want = case.get("divergence", {}).get("cda", want)  # known, pinned CDA gap (none today)
+            want = case.get("divergence", {}).get("cda", want)  # pinned known gaps live in divergence (see identifiers.json prominent-url-09)
             if verdict != want:
                 failures.append(f"{cid}: CDA {verdict}, expected {want}")
     for line in failures:

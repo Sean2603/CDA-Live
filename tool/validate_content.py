@@ -508,6 +508,8 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
         if not isinstance(item_id,str) or not item_id:
             errors.append(f"{path}: missing valid id.")
             continue
+        if path.stem != item_id:
+            errors.append(f"{path}: file name must match id ({item_id}.json); a renamed copy would skip the version-increase check.")
         if item_id in documents:
             errors.append(f"Duplicate {kind} id: {item_id}.")
         documents[item_id] = value
@@ -725,6 +727,10 @@ def main() -> int:
             "blood_panels":"blood-panel","medications":"medication","prescribing":"prescribing",
             "shared_learning":"shared-learning",
         }
+        base_manifest = load_json_from_git(args.base_ref,"manifest.json") or {}
+        base_files = {(entry["file"].split("/",1)[0],entry["id"]):entry["file"]
+                      for entries in base_manifest.values() if isinstance(entries,list)
+                      for entry in entries if isinstance(entry,dict) and isinstance(entry.get("id"),str) and isinstance(entry.get("file"),str)}
         for relative_path in sorted(changed):
             folder = relative_path.split("/",1)[0]
             kind = folder_to_kind.get(folder)
@@ -732,7 +738,9 @@ def main() -> int:
                 current_path = ROOT/relative_path
                 if current_path.exists():
                     current = load_json(current_path,errors)
-                    previous = load_json_from_git(args.base_ref,relative_path)
+                    # Look the predecessor up by id in the base manifest, so a moved file is still compared.
+                    base_path = base_files.get((folder,current.get("id") if current else None),relative_path)
+                    previous = load_json_from_git(args.base_ref,base_path)
                     if current is not None and previous is not None:
                         field = COLLECTIONS[kind]["versionField"]
                         try:

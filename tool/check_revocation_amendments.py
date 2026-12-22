@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Refuse a pull request that drops or weakens an existing emergencyRevocations entry.
+"""Refuse a pull request that drops or weakens an existing emergencyRevocations entry,
+lowers minimumAppVersion, or weakens updatePolicy (required mode, block flag, later effectiveFrom).
 
 Usage: check_revocation_amendments.py BASE_MANIFEST HEAD_MANIFEST
 
@@ -15,6 +16,7 @@ import sys
 from datetime import datetime, timezone
 
 RANK = {"warn": 1, "block": 2, "disable": 3}
+DOCS = {}  # path -> parsed manifest, filled by load()
 VERSION = re.compile(r"\d+(\.\d+)*", re.ASCII)
 
 
@@ -29,6 +31,7 @@ def load(path):
     entries = data.get("emergencyRevocations", [])
     if not isinstance(entries, list):
         return None, f"{path}: emergencyRevocations is not a list"
+    DOCS[path] = data
     return entries, None
 
 
@@ -121,6 +124,33 @@ def refusals_for(base, head_entries):
     return problems[:1]
 
 
+def policy_refusals(base, head):
+    """minimumAppVersion must not fall; a required/blocking updatePolicy must stay at least as strict."""
+    out = []
+    floor_b = base.get("minimumAppVersion")
+    if floor_b is not None:
+        b, h = parts(floor_b), parts(head.get("minimumAppVersion"))
+        if b is None or h is None:
+            out.append("minimumAppVersion cannot be compared with the base value")
+        elif cmp(h, b) < 0:
+            out.append(f"minimumAppVersion is lowered from {floor_b} to {head['minimumAppVersion']}")
+    pb = base.get("updatePolicy")
+    if isinstance(pb, dict):
+        ph = head.get("updatePolicy")
+        ph = ph if isinstance(ph, dict) else {}
+        if pb.get("mode") == "required" and ph.get("mode") != "required":
+            out.append("updatePolicy.mode is no longer required")
+        if pb.get("blockClinicalContentUntilUpdated") is True and ph.get("blockClinicalContentUntilUpdated") is not True:
+            out.append("updatePolicy.blockClinicalContentUntilUpdated is removed or no longer true")
+        if pb.get("mode") == "required" and ph.get("mode") == "required":
+            tb, th = when(pb), when(ph)
+            if tb is None or th is None:
+                out.append("updatePolicy.effectiveFrom cannot be read")
+            elif th > tb:
+                out.append("updatePolicy.effectiveFrom moves later")
+    return out
+
+
 def check(base_entries, head_entries):
     out = []
     for base in base_entries:
@@ -140,7 +170,7 @@ def main(argv):
     if error or error2:
         print(f"Revocation amendment check failed: {error or error2}")
         return 1
-    problems = check(base, head)
+    problems = check(base, head) + policy_refusals(DOCS[argv[1]], DOCS[argv[2]])
     if problems:
         print("Revocation amendment check failed:")
         for problem in problems:
