@@ -58,4 +58,11 @@ allowed(P(), P(message="New text"))
 allowed(P(), P(effectiveFrom="2025-01-01T00:00:00Z"))
 allowed({"minimumAppVersion": "0.63.6"}, P())  # adding a policy
 allowed({"minimumAppVersion": "0.63.6", "updatePolicy": {"mode": "optional"}}, {"minimumAppVersion": "0.63.6"})
+
+# Q-452: a revocation drop and a lowered floor in one pull request are both reported, in one run.
+REVOKED = {"contentType": "assessment", "contentId": "x", "action": "block", "reason": "r",
+           "affectedVersions": {"minimum": "0.0.2", "maximum": "0.0.5"}, "effectiveFrom": "2026-01-02T00:00:00Z"}
+code, out = run({"minimumAppVersion": "0.63.6", "emergencyRevocations": [REVOKED]},
+                {"minimumAppVersion": "0.63.5", "emergencyRevocations": []})
+assert code == 1 and "is removed" in out and "minimumAppVersion is lowered" in out, f"both refusals expected: {code}: {out}"
 print("test_q387_manifest_floor_policy: all passed")

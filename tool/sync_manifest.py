@@ -582,8 +582,14 @@ def main() -> None:
                     ["git", "-C", str(ROOT), "show", f"{merge_base}:manifest.json"],
                     check=True, capture_output=True,
                 ).stdout.decode("utf-8"))
-            except (subprocess.CalledProcessError, ValueError) as exc:
+            except subprocess.CalledProcessError as exc:
+                # git's own stderr says why (unknown ref, no such path); the exit status alone does not.
+                detail = (exc.stderr or b"").decode("utf-8", "replace").strip() or f"git exited {exc.returncode}"
+                raise SystemExit(f"cannot read manifest.json at base ref {args.base_ref!r}: {detail}")
+            except ValueError as exc:
                 raise SystemExit(f"cannot read manifest.json at base ref {args.base_ref!r}: {exc}")
+            if not isinstance(base, dict):
+                raise SystemExit(f"manifest.json at base ref {args.base_ref!r} is not a JSON object.")
             # Revocations, update policy and updatedAt are applied by the app at an equal contentVersion
             # (and --write never bumps for them), so they do not need a bump. Everything else, including
             # minimumAppVersion and clinicalNotices, does.

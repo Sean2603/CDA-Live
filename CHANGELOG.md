@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23 — Clearer manifest base errors (tooling)
+
+- `sync_manifest.py --check --base-ref` now shows git's own reason when the base manifest cannot be read, and refuses a base manifest that is not a JSON object.
+- Added tests for the combined revocation and version floor cases.
+- No schema, content or `manifest.json` change.
+- Bumped CDA from `0.2.13` to `0.2.14`.
+
 ## 2026-12-22 — CI: remote engine parity cases (tooling, CI)
 
 - New CI step "Remote engine parity cases" runs `tool/validate_remote_engines.py` against the candidate tree. It is a new step in the "Validate clinical content" workflow, so a failing parity case blocks the gate.

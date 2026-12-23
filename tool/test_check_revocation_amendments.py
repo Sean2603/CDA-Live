@@ -80,6 +80,17 @@ code, out = run([E], None, raw_head="not json")
 assert code == 1 and "cannot be read" in out, "unreadable head must fail closed"
 code, out = run([E], None, raw_head=json.dumps({"emergencyRevocations": None}))
 assert code == 1 and "not a list" in out, "non-list head must fail closed"
+code, out = run([E], None, raw_head="[]")
+assert code == 1 and "not a JSON object" in out and "Traceback" not in out, "non-object head must fail closed with a message"
+# Q-452: effectiveFrom is compared as an instant; a naive time is UTC; an absent time is the earliest.
+ZULU = "2026-07-01T00:00:00Z"
+passes([variant(effectiveFrom="2026-07-01T00:00:00")], base=[variant(effectiveFrom=ZULU)])  # naive = same UTC instant
+refused([variant(effectiveFrom="2026-07-01T00:00:01")], "effectiveFrom moves later", base=[variant(effectiveFrom=ZULU)])
+passes([variant(effectiveFrom=None)], base=[variant(effectiveFrom="1900-01-01T00:00:00Z")])  # absent is earliest
+refused([variant(effectiveFrom="1900-01-01T00:00:00Z")], "effectiveFrom moves later", base=[variant(effectiveFrom=None)])
+# Two entries for one content item with different windows: a covering stronger entry satisfies the base.
+passes([variant(window={"minimum": "0.0.1", "maximum": "0.0.9"}, action="disable"),
+        variant(window={"minimum": "0.0.3", "maximum": "0.0.5"}, action="warn")])
 
 # Planted regression: a checker that always passes must be caught by this suite.
 src = SCRIPT.read_text(encoding="utf-8").replace("problems = check(base, head)", "problems = []")
