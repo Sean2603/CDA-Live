@@ -16,6 +16,28 @@ ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "GIT_AUTHOR_NAME": "t", "GI
        "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
 
 
+FIXTURE = "q385-fixture-tool.json"  # in-test fixture: no dependency on real content
+
+
+def fixture_doc():
+    criterion = lambda cid: {"id": cid, "label": cid, "description": "", "inputType": "boolean", "unit": "",
+                             "scoreWhenTrue": 1, "rules": [], "choices": []}
+    return {
+        "id": "q385-fixture-tool", "title": "Fixture tool", "subtitle": "Synthetic fixture", "version": "0.0.1",
+        "minimumAppVersion": "0.63.6", "status": "active", "mode": "calculator", "typeLabel": "Test fixture",
+        "summary": "Synthetic tool used only by tooling self-tests.", "population": ["Synthetic test population."],
+        "exclusions": ["Synthetic test exclusion."], "criteria": [criterion("a-criterion"), criterion("b-criterion")],
+        "results": [
+            {"id": "low", "minimumScore": 0, "maximumScore": 1, "label": "Low", "interpretation": ["Low."], "actions": ["Act low."]},
+            {"id": "high", "minimumScore": 2, "maximumScore": 2, "label": "High", "interpretation": ["High."], "actions": ["Act high."]},
+        ],
+        "overrides": [], "limitations": [], "calculationStrategy": "sum", "referenceIds": [],
+        "evaluation": {"kind": "sum", "scoreCriteria": ["a-criterion", "b-criterion"], "requiredTrue": [],
+                       "failureResultId": None, "failureScore": None, "groups": [], "decisionRules": []},
+        "parityCases": [],
+    }
+
+
 def git(repo, *args):
     subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env=ENV)
 
@@ -24,6 +46,7 @@ def scenario(edit):
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp) / "r"
         shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns(".git", "graphify-out", "__pycache__"))
+        (repo / "scoring_tools" / FIXTURE).write_text(json.dumps(fixture_doc(), indent=2) + "\n", encoding="utf-8")
         git(repo, "init", "-q", "-b", "main")
         git(repo, "config", "core.autocrlf", "false")
         git(repo, "add", "-A")
@@ -38,15 +61,15 @@ def scenario(edit):
 
 
 def rename_and_edit(repo):
-    old = repo / "scoring_tools" / "centor-criteria.json"
+    old = repo / "scoring_tools" / FIXTURE
     doc = json.loads(old.read_text(encoding="utf-8"))
     doc["title"] = doc["title"] + " (edited)"  # version left at the published value
-    (repo / "scoring_tools" / "centor2.json").write_bytes((json.dumps(doc, indent=2) + "\n").encode("utf-8"))
+    (repo / "scoring_tools" / "q385-fixture-tool-copy.json").write_bytes((json.dumps(doc, indent=2) + "\n").encode("utf-8"))
     old.unlink()
 
 
 def edit_in_place_no_bump(repo):
-    p = repo / "scoring_tools" / "centor-criteria.json"
+    p = repo / "scoring_tools" / FIXTURE
     doc = json.loads(p.read_text(encoding="utf-8"))
     doc["title"] += " (edited)"
     p.write_bytes((json.dumps(doc, indent=2) + "\n").encode("utf-8"))

@@ -45,6 +45,26 @@ BREAKS = {  # name: (tool file, old, new)
 }
 
 
+def escalation_fixture():
+    """In-test fixture: a sum calculator with one escalation. No dependency on real content."""
+    criterion = lambda cid: {"id": cid, "label": cid, "description": "", "inputType": "boolean", "unit": "",
+                             "scoreWhenTrue": 1, "rules": [], "choices": []}
+    return {
+        "id": "q389-fixture-tool", "title": "Fixture tool", "subtitle": "Synthetic fixture", "version": "0.0.1",
+        "minimumAppVersion": "0.63.6", "status": "active", "mode": "calculator", "typeLabel": "Test fixture",
+        "summary": "Synthetic tool used only by tooling self-tests.", "population": ["Synthetic test population."],
+        "exclusions": ["Synthetic test exclusion."], "criteria": [criterion("a-criterion"), criterion("b-criterion")],
+        "results": [
+            {"id": "low", "minimumScore": 0, "maximumScore": 1, "label": "Low", "interpretation": ["Low."], "actions": ["Act low."]},
+            {"id": "high", "minimumScore": 2, "maximumScore": 2, "label": "High", "interpretation": ["High."], "actions": ["Act high."]},
+        ],
+        "overrides": [], "limitations": [], "calculationStrategy": "sum", "referenceIds": [],
+        "evaluation": {"kind": "sum", "scoreCriteria": ["a-criterion", "b-criterion"], "requiredTrue": [],
+                       "failureResultId": None, "failureScore": None, "groups": [], "decisionRules": []},
+        "parityCases": [],
+    }
+
+
 def git(repo, *args):
     subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env=ENV)
 
@@ -79,10 +99,11 @@ def manifest(repo):
 
 def area_a():
     with temp_repo() as repo:
-        tool = repo / "scoring_tools" / "perc-rule.json"
-        doc = json.loads(tool.read_text(encoding="utf-8"))
+        tool = repo / "scoring_tools" / "q389-fixture-tool.json"
         floor0 = manifest(repo)["minimumAppVersion"]
-        doc["escalations"] = [{"id": "x"}]  # the gate only looks for a non-empty list
+        doc = escalation_fixture()
+        doc["escalations"] = [{"id": "q389-escalate", "whenAnyCriterionScoresAtLeast": 1,
+                               "fromResultIds": ["low"], "toResultId": "high"}]  # the gate only looks for a non-empty list
         tool.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         code, out = run(repo, "sync_manifest.py", "--write")
         assert code == 0, out

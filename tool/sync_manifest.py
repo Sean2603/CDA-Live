@@ -474,7 +474,7 @@ def build_manifest(current: dict) -> tuple[dict, bool]:
             "0.63.7" if assessments_use_inline_only_media(generated_collections["assessments"]) else "0.49.0",
             "0.64.3" if generated_collections["procedures"] else "0.49.0",
             "0.76.3" if scoring_tools_use_escalations(generated_collections["scoringTools"]) else "0.49.0",
-            "0.76.4" if scoring_tools_use_conditional_criteria(generated_collections["scoringTools"]) else "0.49.0",
+            "0.77.0" if scoring_tools_use_conditional_criteria(generated_collections["scoringTools"]) else "0.49.0",
             "0.63.6",
         ),
         "appFeatureAvailability": {

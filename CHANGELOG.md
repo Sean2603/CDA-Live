@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-24 — Manifest signature check (tooling, safety)
+
+- Publication checks accept `manifest.signed.json` and verify its Ed25519 signature against `tool/manifest_trusted_keys.json` (new CI step; `cryptography` pinned). With no trusted key and no signed file the check passes, as today.
+- Bumped CDA from `0.2.16` to `0.2.17`.
+
+## 2026-12-24 — Pack floor and blank text rules (tooling, safety, contract)
+
+- `sync_manifest.py` sets the floor for conditional criteria (`activeWhen`) to `0.77.0` (was `0.76.4`).
+- `validate_content.py` refuses text that is only whitespace, and leading or trailing spaces in any `title` or `id`.
+- New test `tool/test_q453_floor_whitespace.py`.
+- No schema, content or `manifest.json` change.
+- Cross-repo: CDM `src/lib/app-version-floors.ts` needs the `0.77.0` floor, and the CDM and App content validators need the same blank and padded text rules.
+- Bumped CDA from `0.2.15` to `0.2.16`.
+
+## 2026-12-24 — Conditional criterion controllers must be answered (tooling, safety)
+
+- `validate_content.py` refuses a scoring criterion's `activeWhen` whose controlling criterion is optional (`required: false`) or is listed in an alternate mode's `whenOmittedCriterionIds`.
+- It also refuses an `activeWhen` whose controlling criterion is not `inputType` `choice`.
+- New test `tool/test_scoring_active_when_controller.py`.
+- No schema, content or `manifest.json` change.
+- Cross-repo: the CDM scoring validator needs the same rule.
+- Bumped CDA from `0.2.14` to `0.2.15`.
+
 ## 2026-12-23 — Clearer manifest base errors (tooling)
 
 - `sync_manifest.py --check --base-ref` now shows git's own reason when the base manifest cannot be read, and refuses a base manifest that is not a JSON object.
