@@ -74,6 +74,7 @@ python tool/validate_content.py
 python tool/validate_references.py --strict
 python tool/validate_manifest_safety.py
 python tool/sync_manifest.py --check
+python tool/verify_manifest_signature.py
 ```
 
 - `validate_content.py`: checks every item against its schema, plus attachment and cross-reference rules.
