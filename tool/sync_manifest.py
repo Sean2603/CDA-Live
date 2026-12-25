@@ -3,8 +3,9 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -212,6 +213,30 @@ def governed_assessment_assignments(categories_document: dict) -> dict[str, list
     return assignments
 
 
+def update_feed_fields(item: dict, item_path: Path) -> dict:
+    """updatedOn and changeSummary for the App's Updates screen; a key with no value is omitted.
+
+    The App throws on an updatedOn it cannot parse and rejects the whole manifest, so refuse here.
+    """
+    fields = {}
+    updated_on = item.get("updatedOn")
+    if updated_on is not None:
+        try:
+            if not (isinstance(updated_on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", updated_on, re.ASCII)):
+                raise ValueError
+            date.fromisoformat(updated_on)
+        except ValueError:
+            raise SystemExit(f"{item_path} has an invalid updatedOn (need a real YYYY-MM-DD date): {updated_on!r}")
+        fields["updatedOn"] = updated_on
+    summary = item.get("changeSummary")
+    if summary is not None:
+        if not isinstance(summary, str):
+            raise SystemExit(f"{item_path} has a changeSummary that is not text.")
+        if summary.strip():
+            fields["changeSummary"] = summary
+    return fields
+
+
 def build_entries(
     directory: Path,
     schema_path: Path,
@@ -266,6 +291,7 @@ def build_entries(
                     download_size_bytes(path) for path in attachments
                 ),
                 **generated_metadata,
+                **update_feed_fields(item, item_path),
                 **{
                     k: v
                     for k, v in previous.items()
@@ -282,6 +308,8 @@ def build_entries(
                         "schemaSizeBytes",
                         "attachmentsSizeBytes",
                         "categoryIds",
+                        "updatedOn",
+                        "changeSummary",
                     }
                 },
             }
@@ -446,7 +474,7 @@ def build_manifest(current: dict) -> tuple[dict, bool]:
             "0.63.7" if assessments_use_inline_only_media(generated_collections["assessments"]) else "0.49.0",
             "0.64.3" if generated_collections["procedures"] else "0.49.0",
             "0.76.3" if scoring_tools_use_escalations(generated_collections["scoringTools"]) else "0.49.0",
-            "0.76.4" if scoring_tools_use_conditional_criteria(generated_collections["scoringTools"]) else "0.49.0",
+            "0.77.0" if scoring_tools_use_conditional_criteria(generated_collections["scoringTools"]) else "0.49.0",
             "0.63.6",
         ),
         "appFeatureAvailability": {
@@ -529,7 +557,10 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
+    parser.add_argument("--base-ref", help="With --check: Git ref of the base; a manifest that differs from it must have a higher contentVersion.")
     args = parser.parse_args()
+    if args.base_ref and not args.check:
+        parser.error("--base-ref is only used with --check")
 
     current = load_json(MANIFEST_PATH)
     generated, semantic_changed = build_manifest(current)
@@ -540,6 +571,34 @@ def main() -> None:
             raise SystemExit(
                 "manifest.json is not synchronised. Publish through the CDM Content Manager so the manifest is generated once in the controlled batch."
             )
+        if args.base_ref:
+            try:
+                # merge-base, not the base tip: a base that moved after the PR branched must not look like a PR change
+                merge_base = subprocess.run(
+                    ["git", "-C", str(ROOT), "merge-base", args.base_ref, "HEAD"],
+                    check=True, capture_output=True,
+                ).stdout.decode("utf-8").strip()
+                base = json.loads(subprocess.run(
+                    ["git", "-C", str(ROOT), "show", f"{merge_base}:manifest.json"],
+                    check=True, capture_output=True,
+                ).stdout.decode("utf-8"))
+            except subprocess.CalledProcessError as exc:
+                # git's own stderr says why (unknown ref, no such path); the exit status alone does not.
+                detail = (exc.stderr or b"").decode("utf-8", "replace").strip() or f"git exited {exc.returncode}"
+                raise SystemExit(f"cannot read manifest.json at base ref {args.base_ref!r}: {detail}")
+            except ValueError as exc:
+                raise SystemExit(f"cannot read manifest.json at base ref {args.base_ref!r}: {exc}")
+            if not isinstance(base, dict):
+                raise SystemExit(f"manifest.json at base ref {args.base_ref!r} is not a JSON object.")
+            # Revocations, update policy and updatedAt are applied by the app at an equal contentVersion
+            # (and --write never bumps for them), so they do not need a bump. Everything else, including
+            # minimumAppVersion and clinicalNotices, does.
+            unversioned = {"contentVersion", "updatedAt", "emergencyRevocations", "updatePolicy"}
+            if {k: v for k, v in base.items() if k not in unversioned} != {k: v for k, v in current.items() if k not in unversioned} and semver_parts(str(current.get("contentVersion"))) <= semver_parts(str(base.get("contentVersion"))):
+                raise SystemExit(
+                    f"manifest.json differs from base but contentVersion {current.get('contentVersion')} "
+                    f"is not greater than base {base.get('contentVersion')}; the app only updates on a higher contentVersion."
+                )
         print(
             "manifest.json verified: deterministic and synchronised; "
             f"contentVersion={generated['contentVersion']}"

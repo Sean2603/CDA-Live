@@ -31,6 +31,7 @@
       "minLength": 1
     },
     "subtitle": {
+      "description": "Shown by the App in the blood panel list and used for search.",
       "type": "string",
       "minLength": 1
     },
@@ -50,6 +51,7 @@
       ]
     },
     "summary": {
+      "description": "Used by the App for search only (it can appear in a search result snippet); not shown on the panel screen.",
       "type": "string",
       "minLength": 1
     },

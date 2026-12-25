@@ -73,6 +73,71 @@
       },
       "expect": "accept",
       "rule": "calendar-date-valid"
+    },
+    {
+      "id": "datetime-leap-second-z",
+      "check": "date-time",
+      "input": {
+        "value": "2026-12-31T23:59:60Z"
+      },
+      "note": "CDA shortcut (validate_content.py parse_rfc3339): leap second refused, revisit if a source emits one",
+      "expect": "reject",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "datetime-last-second-valid",
+      "check": "date-time",
+      "input": {
+        "value": "2026-12-31T23:59:59Z"
+      },
+      "expect": "accept",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "datetime-leap-second-offset",
+      "check": "date-time",
+      "input": {
+        "value": "2026-12-31T23:59:60+01:00"
+      },
+      "note": "CDA shortcut (validate_content.py parse_rfc3339): leap second refused, revisit if a source emits one",
+      "expect": "reject",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "datetime-fractional-valid",
+      "check": "date-time",
+      "input": {
+        "value": "2026-02-01T09:00:00.5Z"
+      },
+      "expect": "accept",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "datetime-lowercase-t",
+      "check": "date-time",
+      "input": {
+        "value": "2026-08-12t12:00:00Z"
+      },
+      "expect": "accept",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "datetime-lowercase-z",
+      "check": "date-time",
+      "input": {
+        "value": "2026-08-12T12:00:00z"
+      },
+      "expect": "accept",
+      "rule": "date-time-valid"
+    },
+    {
+      "id": "datetime-year-zero",
+      "check": "date-time",
+      "input": {
+        "value": "0000-01-01T00:00:00Z"
+      },
+      "expect": "reject",
+      "rule": "date-time-valid"
     }
   ]
 }

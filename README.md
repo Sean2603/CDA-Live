@@ -74,6 +74,7 @@ python tool/validate_content.py
 python tool/validate_references.py --strict
 python tool/validate_manifest_safety.py
 python tool/sync_manifest.py --check
+python tool/verify_manifest_signature.py
 ```
 
 - `validate_content.py`: checks every item against its schema, plus attachment and cross-reference rules.
@@ -81,6 +82,24 @@ python tool/sync_manifest.py --check
 - `validate_manifest_safety.py`: checks the manifest's update policy and emergency revocation controls.
 - `sync_manifest.py --check`: checks that the manifest matches the content on disk.
 - CI only: `check_revocation_amendments.py` compares a pull request's manifest with the base and refuses a dropped emergency revocation, a narrowed window or a weakened action.
+- CI only: `validate_remote_engines.py` runs the remote-engine parity cases for scoring tools and blood calculations.
+
+## Known App read behaviour
+
+- Medication, prescribing and procedure lists are trimmed and empty items dropped, so list indexes can shift. Shared Learning lists drop empty items without trimming. Assessment guide and reference lists are read as written.
+- The `ent` category gets the `ent` icon only when its `iconKey` is missing or `general`.
+- A regimen `ageGroup` other than `adult`, `child` or `both` becomes null.
+- Scoring tool and blood panel reliability is looked up by title.
+
+Fields with limited or no display (the schema descriptions say the same where noted there):
+
+- Blood panel: `subtitle` is shown in the list and searched; `summary` is used for search only.
+- Scoring tool: `subtitle` is shown in the list and searched.
+- Scoring tool `results` of a `pathway-reference` tool: used for search only.
+- Prescribing: `rank` orders regimens and `conditionId` links medications to pathways (both used, not displayed); `effectiveFrom` is date-checked, not displayed.
+- Prescribing and medication `updatedOn` and `changeSummary`: not displayed from the content file. `sync_manifest.py` copies them into manifest entries, which the Updates screen reads. An item appears there only when it has `updatedOn`.
+- Reference: `accessed` is shown, and `supersededBy` is shown as "Replaced by" when `reviewStatus` is `superseded` and the id resolves (both in assessment guide reference details only). `relevantTopics`, `type` and `organisation` are not displayed (`shortOrganisation` is shown). `attachments` are not parsed.
+- Categories: `assignments` is not read by the App directly; `sync_manifest.py` copies it into each assessment's manifest `categoryIds`, which the App uses.
 
 ## Adding content
 

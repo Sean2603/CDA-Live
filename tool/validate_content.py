@@ -40,6 +40,7 @@ def validate_app_feature_availability(errors: list[str]) -> dict | None:
     schema = load_json(FEATURE_AVAILABILITY_SCHEMA_PATH, errors)
     if document is None or schema is None:
         return None
+    validate_text_whitespace(document, FEATURE_AVAILABILITY_PATH, errors)
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
     for error in sorted(validator.iter_errors(document), key=lambda item: list(item.absolute_path)):
         location = ".".join(str(part) for part in error.absolute_path) or "document"
@@ -194,6 +195,21 @@ def _validate_attachment_list(key: str, value: dict, source_path: Path,
             if governance.get("clinicalMeaningChanged") is True and isinstance(validation,dict) and validation.get("validated") is True:
                 errors.append(f"{prefix}: clinically meaningful attachment replacement requires parent content to return to unvalidated status.")
 
+def validate_text_whitespace(value, label, errors: list[str], path: str = "") -> None:
+    """The app trims text: a blank string reads as missing, and a padded title or id no longer matches the manifest."""
+    if isinstance(value, str):
+        if value and not value.strip():
+            errors.append(f"{label}:{path}: text must not be only whitespace.")
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            validate_text_whitespace(child, label, errors, f"{path}[{index}]")
+    elif isinstance(value, dict):
+        for key, child in value.items():
+            here = f"{path}.{key}" if path else key
+            if key in {"title", "id"} and isinstance(child, str) and child.strip() and child != child.strip():
+                errors.append(f"{label}:{here}: must not have leading or trailing spaces.")
+            validate_text_whitespace(child, label, errors, here)
+
 def _walk_strings(item, item_path="content"):
     if isinstance(item,str):
         yield item_path,item
@@ -288,6 +304,13 @@ def _validate_scoring_active_when(value: dict, source_path: Path, errors: list[s
         if isinstance(item.get("activeWhen"),dict)
         and isinstance(item["activeWhen"].get("criterionId"),str)
     }
+    # An unanswered controller would leave the conditional criterion undecidable.
+    optional_ids = {item.get("id") for item in criteria if item.get("required") is False}
+    omittable_ids = {
+        criterion_id for mode in value.get("alternateModes",[]) if isinstance(mode,dict)
+        for criterion_id in mode.get("whenOmittedCriterionIds",[])
+    }
+    input_types = {item.get("id"):item.get("inputType") for item in criteria}
     for item in criteria:
         active_when = item.get("activeWhen")
         if not isinstance(active_when,dict):
@@ -303,6 +326,13 @@ def _validate_scoring_active_when(value: dict, source_path: Path, errors: list[s
             continue
         if choice_id not in choices_by_criterion[controller_id]:
             errors.append(f"{label}: equalsChoiceId {choice_id!r} is not a choice of criterion {controller_id!r}.")
+        # Only a choice input records a choice id; any other type never matches.
+        if input_types[controller_id] != "choice":
+            errors.append(f"{label}: controller criterion {controller_id!r} must have inputType choice.")
+        if controller_id in optional_ids:
+            errors.append(f"{label}: controller criterion {controller_id!r} must not be optional (required: false).")
+        if controller_id in omittable_ids:
+            errors.append(f"{label}: controller criterion {controller_id!r} must not be listed in an alternate mode's whenOmittedCriterionIds.")
         # A controller that is itself conditional would need resolving in order,
         # which neither engine does.
         if item.get("id") in controllers:
@@ -508,6 +538,8 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
         if not isinstance(item_id,str) or not item_id:
             errors.append(f"{path}: missing valid id.")
             continue
+        if path.stem != item_id:
+            errors.append(f"{path}: file name must match id ({item_id}.json); a renamed copy would skip the version-increase check.")
         if item_id in documents:
             errors.append(f"Duplicate {kind} id: {item_id}.")
         documents[item_id] = value
@@ -516,6 +548,7 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
             suffix = f":{location}" if location else ""
             errors.append(f"{path}{suffix}: {validation_error.message}")
         validate_date_fields(value,settings["schema"],path,errors)
+        validate_text_whitespace(value,path,errors)
         if kind == "procedure" and value.get("status") == "draft":
             errors.append(f"{path}: draft procedures must not be published.")
         if kind == "assessment":
@@ -550,6 +583,7 @@ def validate_assessment_categories(errors: list[str]) -> set[str]:
     validator = Draft202012Validator(schema,format_checker=FormatChecker())
     for error in validator.iter_errors(document):
         errors.append(f"assessment categories: {error.message}")
+    validate_text_whitespace(document,"assessment categories",errors)
     ids = [item.get("id") for item in document.get("categories",[]) if isinstance(item,dict)]
     if len(ids) != len(set(ids)):
         errors.append("Duplicate assessment category IDs exist.")
@@ -675,6 +709,7 @@ def main() -> int:
             print(f"ERROR: {error}")
         return 1
     feature_availability = validate_app_feature_availability(errors)
+    validate_text_whitespace(references_document,ROOT/"references"/"references.json",errors)
     reference_ids = [item.get("id") for item in references_document.get("references",[]) if isinstance(item,dict)]
     if any(not isinstance(item,str) or not item for item in reference_ids):
         errors.append("Every reference must have a non-empty string id.")
@@ -711,6 +746,7 @@ def main() -> int:
                 suffix = f":{location}" if location else ""
                 errors.append(f"{notices_path}{suffix}: {error.message}")
             validate_date_fields(notices_document,notices_schema_path,notices_path,errors)
+            validate_text_whitespace(notices_document,notices_path,errors)
             for notice in notices_document.get("notices",[]):
                 if isinstance(notice,dict):
                     validate_notice_gates(notice,notices_path,documents_by_kind,errors)
@@ -725,6 +761,10 @@ def main() -> int:
             "blood_panels":"blood-panel","medications":"medication","prescribing":"prescribing",
             "shared_learning":"shared-learning",
         }
+        base_manifest = load_json_from_git(args.base_ref,"manifest.json") or {}
+        base_files = {(entry["file"].split("/",1)[0],entry["id"]):entry["file"]
+                      for entries in base_manifest.values() if isinstance(entries,list)
+                      for entry in entries if isinstance(entry,dict) and isinstance(entry.get("id"),str) and isinstance(entry.get("file"),str)}
         for relative_path in sorted(changed):
             folder = relative_path.split("/",1)[0]
             kind = folder_to_kind.get(folder)
@@ -732,7 +772,9 @@ def main() -> int:
                 current_path = ROOT/relative_path
                 if current_path.exists():
                     current = load_json(current_path,errors)
-                    previous = load_json_from_git(args.base_ref,relative_path)
+                    # Look the predecessor up by id in the base manifest, so a moved file is still compared.
+                    base_path = base_files.get((folder,current.get("id") if current else None),relative_path)
+                    previous = load_json_from_git(args.base_ref,base_path)
                     if current is not None and previous is not None:
                         field = COLLECTIONS[kind]["versionField"]
                         try:

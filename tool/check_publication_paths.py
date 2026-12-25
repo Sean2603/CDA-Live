@@ -15,7 +15,7 @@ CONTENT = [
     rf"(assessments|guidelines|scoring_tools|blood_panels|medications|procedures|shared_learning)/{ID}\.json",
     rf"prescribing/{ID}/{ID}\.json",
 ]
-DERIVED = {"manifest.json", "reference-usage.json", "references/references.json", "categories/assessment-categories.json"}
+DERIVED = {"manifest.json", "manifest.signed.json", "reference-usage.json", "references/references.json", "categories/assessment-categories.json"}
 COMPANION = [
     rf"publication_reports/{ID}/{ID}\.md",
     rf"attachments/{ID}/{ID}-v[0-9]+(\.[0-9]+)*\.(pdf|png|jpg|jpeg|webp|txt|md|csv|docx|xlsx|pptx)",

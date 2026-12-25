@@ -57,7 +57,7 @@
       ]
     },
     "conditionId": {
-      "description": "Shared stable ID for the same condition across care settings. Optional; absent means the pathway's own id.",
+      "description": "Shared stable ID for the same condition across care settings. Optional; absent means the pathway's own id. Used by the App to link medications to pathways; not displayed.",
       "type": "string",
       "pattern": "^[a-z0-9_-]+$"
     },
@@ -73,6 +73,7 @@
       "type": "string"
     },
     "updatedOn": {
+      "description": "Not displayed by the App from this file. The manifest generator copies updatedOn into the manifest entry, which the App's Updates screen reads.",
       "type": [
         "string",
         "null"
@@ -80,12 +81,14 @@
       "format": "date"
     },
     "changeSummary": {
+      "description": "Not displayed by the App from this file. The manifest generator copies changeSummary into the manifest entry, which the App's Updates screen reads.",
       "type": [
         "string",
         "null"
       ]
     },
     "effectiveFrom": {
+      "description": "Read and date-checked by the App but not displayed.",
       "type": [
         "string",
         "null"
@@ -210,6 +213,7 @@
       ],
       "properties": {
         "rank": {
+          "description": "Used by the App to order regimens; the number is not displayed.",
           "type": "integer",
           "minimum": 1
         },

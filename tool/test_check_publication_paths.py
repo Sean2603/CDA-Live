@@ -13,14 +13,15 @@ def raw(status, path, mode="100644"):
 class PathAllowlist(unittest.TestCase):
     def test_allowed(self):
         for s, p in [("M", "assessments/centor.json"), ("A", "prescribing/primary-care/x.json"), ("D", "guidelines/a.json"),
-                     ("M", "manifest.json"), ("A", "publication_reports/scoring-tool/a.md"),
+                     ("M", "manifest.json"), ("A", "manifest.signed.json"), ("M", "manifest.signed.json"),
+                     ("A", "publication_reports/scoring-tool/a.md"),
                      ("A", "attachments/uncategorised/a-v0.0.1.pdf")]:
             self.assertEqual(refusals(raw(s, p)), [], p)
 
     def test_refused(self):
         for s, p in [("M", "tool/validate_content.py"), ("M", ".github/workflows/x.yml"), ("M", "schema/a.json"),
                      ("M", "clinical_notices/clinical-notices.json"), ("M", "app_config/feature-availability.json"),
-                     ("D", "manifest.json"), ("A", "assessments/Upper.json"), ("A", "assessments/../x.json"),
+                     ("D", "manifest.json"), ("D", "manifest.signed.json"), ("A", "assessments/Upper.json"), ("A", "assessments/../x.json"),
                      ("A", "assessments/a.json\n"), ("A", "README.md"), ("A", "recovery/approval.json")]:
             self.assertEqual(len(refusals(raw(s, p))), 1, p)
 
