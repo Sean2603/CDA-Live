@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
-  "contentVersion": "0.0.9",
-  "updatedAt": "2026-12-14T21:11:25Z",
+  "contentVersion": "0.0.10",
+  "updatedAt": "2026-12-25T14:47:18Z",
   "appFeatureAvailability": {
     "version": "1.0.0",
     "file": "app_config/feature-availability.json",
@@ -24,11 +24,11 @@
     }
   ],
   "minimumAppVersion": "0.63.6",
-  "downloadSizeBytes": 3226026,
+  "downloadSizeBytes": 3243855,
   "references": {
     "file": "references/references.json",
-    "sha256": "9c88796e6ccc365539c3e69722fbf3dcca87dd8ddd34117c6d8e5a3898848a9b",
-    "sizeBytes": 6224
+    "sha256": "5a27bebf96d18471b50e3cf572d077b62097e41b61624972149c065039cd2713",
+    "sizeBytes": 6028
   },
   "assessmentCategories": {
     "file": "categories/assessment-categories.json",
@@ -91,12 +91,12 @@
     {
       "id": "c-reactive-protein",
       "title": "C-reactive protein",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "file": "blood_panels/c-reactive-protein.json",
       "schema": "schema/blood-panel-schema.json",
-      "sha256": "c17c40ebb831b4ecc06ae45db721c9af870490e2b7c2cb016aeab57666caf710",
+      "sha256": "8758072c902a6bd53b5d397acbd4f2814b362266039faf3f7d355f23ff9e1732",
       "schemaSha256": "54daa461f1ef70661afabd69bd0549bb339ceda0e9af099daedf41b5be0b8278",
-      "sizeBytes": 13117,
+      "sizeBytes": 12927,
       "schemaSizeBytes": 18537,
       "attachmentsSizeBytes": 0
     },
@@ -115,6 +115,18 @@
   ],
   "medications": [],
   "prescribing": [
+    {
+      "id": "primary-care-abscesses-boils",
+      "title": "Abscesses / Boils",
+      "version": "0.1.0",
+      "file": "prescribing/primary-care/primary-care-abscesses-boils.json",
+      "schema": "schema/prescribing-schema.json",
+      "sha256": "a692fb1fa769325dcd59c131652f0694362e083e1974504c9b2038d398327fd5",
+      "schemaSha256": "27935e7331abb51ed1fe23541861b3904b5fb08608112bab81a925d837dbe1f3",
+      "sizeBytes": 4376,
+      "schemaSizeBytes": 11645,
+      "attachmentsSizeBytes": 0
+    },
     {
       "id": "primary-care-acute-otitis-externa",
       "title": "Acute Otitis Externa",
@@ -136,6 +148,30 @@
       "sha256": "407fccff1c6153a8d5291857e547658f45aebe098ec6027289364e754799635e",
       "schemaSha256": "27935e7331abb51ed1fe23541861b3904b5fb08608112bab81a925d837dbe1f3",
       "sizeBytes": 2934,
+      "schemaSizeBytes": 11645,
+      "attachmentsSizeBytes": 0
+    },
+    {
+      "id": "primary-care-cellulitis-erysipelas",
+      "title": "Cellulitis & Erysipelas",
+      "version": "0.1.0",
+      "file": "prescribing/primary-care/primary-care-cellulitis-erysipelas.json",
+      "schema": "schema/prescribing-schema.json",
+      "sha256": "cde4b74329d2b00e7a41bc99fbc62aa800f9e689d6c663ef5a27bda86812eee6",
+      "schemaSha256": "27935e7331abb51ed1fe23541861b3904b5fb08608112bab81a925d837dbe1f3",
+      "sizeBytes": 9010,
+      "schemaSizeBytes": 11645,
+      "attachmentsSizeBytes": 0
+    },
+    {
+      "id": "primary-care-cough-acute",
+      "title": "Cough (acute)",
+      "version": "0.1.0",
+      "file": "prescribing/primary-care/primary-care-cough-acute.json",
+      "schema": "schema/prescribing-schema.json",
+      "sha256": "4e06741f785bd0ac472be7d4df1cff07f868ffc5264b689a43c9c44082e80dd3",
+      "schemaSha256": "27935e7331abb51ed1fe23541861b3904b5fb08608112bab81a925d837dbe1f3",
+      "sizeBytes": 4829,
       "schemaSizeBytes": 11645,
       "attachmentsSizeBytes": 0
     },
