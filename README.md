@@ -78,7 +78,7 @@ python tool/verify_manifest_signature.py
 ```
 
 - `validate_content.py`: checks every item against its schema, plus attachment and cross-reference rules.
-- `validate_references.py`: checks that every cited reference exists and is current. CI runs it with `--strict`.
+- `validate_references.py`: checks that every cited reference exists and is current. CI runs it with `--strict`, which does not require currency for citations made only by withdrawn items.
 - `validate_manifest_safety.py`: checks the manifest's update policy and emergency revocation controls.
 - `sync_manifest.py --check`: checks that the manifest matches the content on disk.
 - CI only: `check_revocation_amendments.py` compares a pull request's manifest with the base and refuses a dropped emergency revocation, a narrowed window or a weakened action.

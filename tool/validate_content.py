@@ -195,20 +195,25 @@ def _validate_attachment_list(key: str, value: dict, source_path: Path,
             if governance.get("clinicalMeaningChanged") is True and isinstance(validation,dict) and validation.get("validated") is True:
                 errors.append(f"{prefix}: clinically meaningful attachment replacement requires parent content to return to unvalidated status.")
 
-def validate_text_whitespace(value, label, errors: list[str], path: str = "") -> None:
+# Types whose top-level title the app compares untrimmed with the manifest.
+RAW_TITLE_KINDS = {"scoring-tool", "blood-panel", "shared-learning"}
+
+def validate_text_whitespace(value, label, errors: list[str], path: str = "", withdrawn_kind: str | None = None) -> None:
     """The app trims text: a blank string reads as missing, and a padded title or id no longer matches the manifest."""
     if isinstance(value, str):
         if value and not value.strip():
             errors.append(f"{label}:{path}: text must not be only whitespace.")
     elif isinstance(value, list):
         for index, child in enumerate(value):
-            validate_text_whitespace(child, label, errors, f"{path}[{index}]")
+            validate_text_whitespace(child, label, errors, f"{path}[{index}]", withdrawn_kind)
     elif isinstance(value, dict):
         for key, child in value.items():
             here = f"{path}.{key}" if path else key
-            if key in {"title", "id"} and isinstance(child, str) and child.strip() and child != child.strip():
+            # A withdrawal may keep padding only where the app still loads the pack.
+            exempt = key == "title" and withdrawn_kind is not None and (here != "title" or withdrawn_kind in RAW_TITLE_KINDS)
+            if key in {"title", "id"} and not exempt and isinstance(child, str) and child.strip() and child != child.strip():
                 errors.append(f"{label}:{here}: must not have leading or trailing spaces.")
-            validate_text_whitespace(child, label, errors, here)
+            validate_text_whitespace(child, label, errors, here, withdrawn_kind)
 
 def _walk_strings(item, item_path="content"):
     if isinstance(item,str):
@@ -326,13 +331,15 @@ def _validate_scoring_active_when(value: dict, source_path: Path, errors: list[s
             continue
         if choice_id not in choices_by_criterion[controller_id]:
             errors.append(f"{label}: equalsChoiceId {choice_id!r} is not a choice of criterion {controller_id!r}.")
-        # Only a choice input records a choice id; any other type never matches.
-        if input_types[controller_id] != "choice":
-            errors.append(f"{label}: controller criterion {controller_id!r} must have inputType choice.")
-        if controller_id in optional_ids:
-            errors.append(f"{label}: controller criterion {controller_id!r} must not be optional (required: false).")
-        if controller_id in omittable_ids:
-            errors.append(f"{label}: controller criterion {controller_id!r} must not be listed in an alternate mode's whenOmittedCriterionIds.")
+        # A withdrawn tool is exempt (as in CDM): the app loads it, and the rule must not block withdrawal.
+        if value.get("status") != "withdrawn":
+            # Only a choice input records a choice id; any other type never matches.
+            if input_types[controller_id] != "choice":
+                errors.append(f"{label}: controller criterion {controller_id!r} must have inputType choice.")
+            if controller_id in optional_ids:
+                errors.append(f"{label}: controller criterion {controller_id!r} must not be optional (required: false).")
+            if controller_id in omittable_ids:
+                errors.append(f"{label}: controller criterion {controller_id!r} must not be listed in an alternate mode's whenOmittedCriterionIds.")
         # A controller that is itself conditional would need resolving in order,
         # which neither engine does.
         if item.get("id") in controllers:
@@ -548,7 +555,7 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
             suffix = f":{location}" if location else ""
             errors.append(f"{path}{suffix}: {validation_error.message}")
         validate_date_fields(value,settings["schema"],path,errors)
-        validate_text_whitespace(value,path,errors)
+        validate_text_whitespace(value,path,errors,withdrawn_kind=kind if value.get("status") == "withdrawn" else None)
         if kind == "procedure" and value.get("status") == "draft":
             errors.append(f"{path}: draft procedures must not be published.")
         if kind == "assessment":

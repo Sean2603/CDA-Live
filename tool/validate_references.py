@@ -163,7 +163,9 @@ def main() -> int:
             item_ids = collect_reference_ids(document)
             cited_ids.update(item_ids)
             validation = document.get("clinicalValidation", {})
-            if validation.get("validated") is True:
+            # A withdrawal must not be blocked by its own citations; a live
+            # document citing the same reference still adds it here.
+            if validation.get("validated") is True and document.get("status") != "withdrawn":
                 strict_cited_ids.update(item_ids)
 
     missing = sorted(cited_ids - set(by_id))

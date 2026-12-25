@@ -60,4 +60,29 @@ with tempfile.TemporaryDirectory() as directory:
     settings = {**v.COLLECTIONS["scoring-tool"], "directory": Path(directory)}
     v.validate_collection("scoring-tool", settings, set(), set(), errors)
 assert any("stub-tool.json:title: must not have leading" in e for e in errors), errors
+
+
+def collect(kind: str, **fields) -> list[str]:
+    """Whitespace errors from the collection pass for one stub item of this kind."""
+    with tempfile.TemporaryDirectory() as directory:
+        (Path(directory) / "stub-tool.json").write_text(json.dumps({**DOC, **fields}), encoding="utf-8")
+        errors = []
+        settings = {**v.COLLECTIONS[kind], "directory": Path(directory)}
+        # prescribing walks sub-folders and reports paths relative to the repo, so it is not stubbed here.
+        v.validate_collection(kind, settings, set(), set(), errors)
+    return [e.split("stub-tool.json:", 1)[1] for e in errors if "spaces" in e or "whitespace" in e]
+
+
+# A withdrawal keeps padded titles only where the app still loads the pack.
+nested = [{"id": "s", "title": "Step "}]
+for kind in v.RAW_TITLE_KINDS:
+    assert collect(kind, title="Stub ", status="withdrawn", steps=nested) == [], kind
+    assert len(collect(kind, title="Stub ", status="active", steps=nested)) == 2, kind
+for kind in ("assessment", "guideline", "procedure", "medication"):
+    assert collect(kind, title="Stub ", status="withdrawn", steps=nested) == ["title: must not have leading or trailing spaces."], kind
+# Padded ids and blank text break the app, withdrawn or not.
+assert collect("scoring-tool", status="withdrawn", summary=" ", steps=[{"id": " s"}]) == [
+    "summary: text must not be only whitespace.",
+    "steps[0].id: must not have leading or trailing spaces.",
+]
 print("Q-453 floor and whitespace: ok")

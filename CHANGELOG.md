@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-25 — Withdrawals, unverified citations and padded titles (tooling, safety)
+
+- `validate_references.py --strict` no longer requires a current reference when only withdrawn items cite it. A reference also cited by a live item is still refused, and unknown cited ids are still refused.
+- `validate_content.py` accepts, on withdrawn items only, a scoring `activeWhen` controller that is not an optional choice, and padded nested titles (plus padded top-level titles on scoring tools, blood panels and shared learning). Live items are still refused.
+- New test `tool/test_q517_withdrawn_citations.py`.
+- No schema, content or `manifest.json` change.
+- Cross-repo: CDM's reference staging and commit checks need the same withdrawal exemption.
+- Bumped CDA from `0.2.17` to `0.2.18`.
+
 ## 2026-12-24 — Manifest signature check (tooling, safety)
 
 - Publication checks accept `manifest.signed.json` and verify its Ed25519 signature against `tool/manifest_trusted_keys.json` (new CI step; `cryptography` pinned). With no trusted key and no signed file the check passes, as today.
