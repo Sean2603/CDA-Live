@@ -64,6 +64,8 @@ def collect_reference_ids(value):
         for key, child in value.items():
             if key in REFERENCE_ID_LIST_KEYS and isinstance(child, list):
                 found.update(item for item in child if isinstance(item, str))
+            elif key == "referenceId" and isinstance(child, str) and child:  # attachment citation
+                found.add(child)
             else:
                 found.update(collect_reference_ids(child))
     elif isinstance(value, list):

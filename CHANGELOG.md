@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27 — Attachment citations in the reference check (tooling, safety)
+
+- `validate_references.py` now counts an attachment's `referenceId` as a citation. A withdrawn, superseded, unverified or unavailable reference cited only by an attachment fails `--strict`, and an unknown id is refused.
+- Withdrawn items are still not strictly checked.
+- New test `tool/test_q586_attachment_citations.py`.
+- No schema, content or `manifest.json` change.
+- Bumped CDA from `0.2.19` to `0.2.20`.
+
 ## 2026-12-27 — Attachment citations in reference usage (tooling, contract)
 
 - `generate_reference_usage.py` also lists references cited by an attachment's `referenceId`, and now includes `procedures/`.
