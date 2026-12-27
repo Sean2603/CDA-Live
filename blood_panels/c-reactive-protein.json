@@ -2,7 +2,7 @@
   "id": "c-reactive-protein",
   "title": "C-reactive protein",
   "subtitle": "Inflammatory marker interpreted with timing and clinical context",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "minimumAppVersion": "0.63.6",
   "status": "active",
   "summary": "Inflammatory marker interpreted with timing and clinical context",
@@ -135,8 +135,7 @@
     "Immunosuppressed patients may have a reduced inflammatory response despite serious infection."
   ],
   "overrides": [
-    "Use the reporting laboratory’s reference ranges and compare with previous results, symptoms, observations, medication and fluid status.",
-    "Confirm the bundled laboratory attachment internal revision against the reporting laboratory manual before publication; its app upload version does not establish the manual revision."
+    "Use the reporting laboratory’s reference ranges and compare with previous results, symptoms, observations, medication and fluid status."
   ],
   "referenceIds": [],
   "commonPatterns": [
@@ -276,10 +275,10 @@
   "clinicalValidation": {
     "validated": true,
     "reviewedBy": "Sean McGrory",
-    "reviewedOn": "2026-11-19",
+    "reviewedOn": "2026-12-25",
     "reviewerRole": "tAPUC",
     "reviewNotes": "Review completed. No additional review comments recorded.",
-    "nextReviewDue": "2028-11-19"
+    "nextReviewDue": "2028-12-25"
   },
   "attachments": [],
   "prominentResources": [],

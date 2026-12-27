@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "lastChecked": "2026-12-14",
+  "lastChecked": "2026-12-25",
   "references": [
     {
       "id": "CENTOR-1981",
@@ -67,7 +67,7 @@
       "reviewerRole": "tAPUC",
       "nextReviewDue": "2027-12-14",
       "supersededBy": null,
-      "notes": "Official NICE reference URL checked on 1 August 2026. The overview page shows Published 26 March 2020 and Last updated 2 August 2023. NICE records a further surveillance review on 1 May 2026 and states that the guideline will not be updated to add recommendations on early mobilisation or bed rest after treatment for venous thromboembolism. Source metadata was AI-assisted and requires local clinical governance review before publication.",
+      "notes": "Official NICE reference URL checked on 1 August 2026. The overview page shows Published 26 March 2020 and Last updated 2 August 2023. NICE records a further surveillance review on 1 May 2026 and states that the guideline will not be updated to add recommendations on early mobilisation or bed rest after treatment for venous thromboembolism.",
       "relevantTopics": [
         "deep vein thrombosis",
         "pulmonary embolism",
@@ -94,7 +94,7 @@
       "reviewerRole": "tAPUC",
       "nextReviewDue": "2027-12-14",
       "supersededBy": null,
-      "notes": "Official NICE reference URL checked on 1 August 2026. The guidance page shows Published 18 November 2020 and does not display a separate Last updated date. The guideline covers diagnosis and management of acute coronary syndromes, including high-sensitivity troponin testing within the appropriate clinical pathway. NICE's March 2026 exceptional surveillance review did not recommend updating its antiplatelet recommendations. Source metadata was AI-assisted and requires local clinical governance review before publication.",
+      "notes": "Official NICE reference URL checked on 1 August 2026. The guidance page shows Published 18 November 2020 and does not display a separate Last updated date. The guideline covers diagnosis and management of acute coronary syndromes, including high-sensitivity troponin testing within the appropriate clinical pathway. NICE's March 2026 exceptional surveillance review did not recommend updating its antiplatelet recommendations.",
       "relevantTopics": [
         "acute coronary syndrome",
         "myocardial infarction",
