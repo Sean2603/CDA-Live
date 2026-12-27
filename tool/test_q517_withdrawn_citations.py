@@ -9,21 +9,28 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate_references  # noqa: E402
 
-REPO = validate_references.ROOT
-item = json.loads((REPO / "scoring_tools" / "centor-criteria.json").read_text(encoding="utf-8"))
-catalogue = json.loads((REPO / "references" / "references.json").read_text(encoding="utf-8"))
 
-cited = validate_references.collect_reference_ids(item)
-assert "CENTOR-1981" in cited and item["clinicalValidation"]["validated"] is True
-catalogue["references"] = [r for r in catalogue["references"] if r["id"] in cited]
-for record in catalogue["references"]:
-    record["nextReviewDue"] = (date.today() + timedelta(days=365)).isoformat()
-    if record["id"] == "CENTOR-1981":
-        record["reviewStatus"] = "unverified"
+def reference(reference_id, status):
+    today = date.today().isoformat()
+    return {
+        "id": reference_id, "organisation": "Test", "shortOrganisation": "Test", "title": "Fixture reference",
+        "referenceNumber": "T1", "type": "other", "url": "https://example.invalid/", "published": None,
+        "lastUpdated": None, "accessed": today, "lastReviewed": today, "reviewStatus": status,
+        "reviewedBy": "Test", "reviewerRole": "Test",
+        "nextReviewDue": (date.today() + timedelta(days=365)).isoformat(), "supersededBy": None,
+        "notes": None, "relevantTopics": [],
+    }
+
+
+# In-test documents only: CI runs this against PR content, which may change any real item.
+item = {"id": "stub-tool", "referenceIds": ["FIXTURE-UNVERIFIED", "FIXTURE-CURRENT"],
+        "clinicalValidation": {"validated": True}}
+catalogue = {"schemaVersion": 1, "lastChecked": date.today().isoformat(),
+             "references": [reference("FIXTURE-UNVERIFIED", "unverified"), reference("FIXTURE-CURRENT", "current")]}
 
 
 def run(*statuses, records=catalogue["references"]):
-    """Run --strict over one copy of the real item per status."""
+    """Run --strict over one copy of the fixture item per status."""
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         (root / "scoring_tools").mkdir()
@@ -43,5 +50,5 @@ assert run("withdrawn") == 0, "withdrawal with an unverified citation passes"
 assert run("active") == 1, "live citation is still refused"
 assert run("withdrawn", "active") == 1, "shared citation is still refused"
 assert run("active", "withdrawn") == 1, "shared citation, either order"
-assert run("withdrawn", records=[r for r in catalogue["references"] if r["id"] != "CENTOR-1981"]) == 1, "unknown cited id is still refused"
+assert run("withdrawn", records=[r for r in catalogue["references"] if r["id"] != "FIXTURE-UNVERIFIED"]) == 1, "unknown cited id is still refused"
 print("test_q517_withdrawn_citations: all passed")

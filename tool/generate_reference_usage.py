@@ -17,6 +17,9 @@ def collect_assessment_references(value):
                 result.update(imaging.get("references", []))
     return result
 
+def attachment_references(document):
+    return {a["referenceId"] for a in document.get("attachments", []) if a.get("referenceId")}
+
 registry = load(ROOT / "references" / "references.json")
 usage = {reference["id"]: [] for reference in registry["references"]}
 
@@ -25,25 +28,25 @@ def add_usage(reference_id, content_type, item_id, title):
 
 for path in sorted((ROOT / "assessments").glob("*.json")):
     document = load(path)
-    for reference_id in collect_assessment_references(document):
+    for reference_id in collect_assessment_references(document) | attachment_references(document):
         add_usage(reference_id,"assessment",document["id"],document["title"])
 
 for path in sorted((ROOT / "guidelines").glob("*.json")):
     document = load(path)
-    for reference_id in document.get("references", []):
+    for reference_id in set(document.get("references", [])) | attachment_references(document):
         add_usage(reference_id,"guideline",document["id"],document["title"])
 
 for folder, content_type in (("scoring_tools","scoring-tool"),("blood_panels","blood-panel")):
     for path in sorted((ROOT / folder).glob("*.json")):
         document = load(path)
-        for reference_id in document.get("referenceIds", []):
+        for reference_id in set(document.get("referenceIds", [])) | attachment_references(document):
             add_usage(reference_id,content_type,document["id"],document["title"])
 
-for folder, content_type in (("medications","medication"),("prescribing","prescribing"),("shared_learning","shared-learning")):
+for folder, content_type in (("medications","medication"),("prescribing","prescribing"),("shared_learning","shared-learning"),("procedures","procedure")):
     scan = (ROOT / folder).rglob("*.json") if folder == "prescribing" else (ROOT / folder).glob("*.json")
     for path in sorted(scan):
         document = load(path)
-        for reference_id in document.get("references", []):
+        for reference_id in set(document.get("references", [])) | attachment_references(document):
             add_usage(reference_id,content_type,document["id"],document["title"])
 
 output = {

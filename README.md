@@ -57,7 +57,7 @@ Blood panels, scoring tools and assessments also have their own required structu
 
 `manifest.json` is generated, not written by hand. It lists every published item with its file path, schema path, SHA-256 hash, size and version, and it computes the minimum app version the content needs. The Flutter app downloads the content through this manifest.
 
-It is regenerated when content is published through CDM. To regenerate it locally:
+It is regenerated when content is published through CDM, along with `reference-usage.json`, which lists the items citing each reference (including attachment citations). To regenerate it locally:
 
 ```bash
 python tool/sync_manifest.py --write

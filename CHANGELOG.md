@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27 — Attachment citations in reference usage (tooling, contract)
+
+- `generate_reference_usage.py` also lists references cited by an attachment's `referenceId`, and now includes `procedures/`.
+- New test `tool/test_q539_attachment_reference_usage.py`.
+- `test_q386`, `test_q389` and `test_q420` no longer depend on the published floor, version, revocations or content, so they cannot block a publication or revocation.
+- No schema, content or `manifest.json` change. `reference-usage.json` is not regenerated here.
+- Bumped CDA from `0.2.18` to `0.2.19`.
+
 ## 2026-12-25 — Withdrawals, unverified citations and padded titles (tooling, safety)
 
 - `validate_references.py --strict` no longer requires a current reference when only withdrawn items cite it. A reference also cited by a live item is still refused, and unknown cited ids are still refused.

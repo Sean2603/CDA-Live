@@ -100,7 +100,11 @@ def manifest(repo):
 def area_a():
     with temp_repo() as repo:
         tool = repo / "scoring_tools" / "q389-fixture-tool.json"
-        floor0 = manifest(repo)["minimumAppVersion"]
+        # Published tools and the published floor can already require as much as escalations do; start below, in the copy.
+        for published in tool.parent.glob("*.json"):
+            published.unlink()
+        floor0 = "0.49.0"
+        _rewrite(repo, {**manifest(repo), "minimumAppVersion": floor0})
         doc = escalation_fixture()
         doc["escalations"] = [{"id": "q389-escalate", "whenAnyCriterionScoresAtLeast": 1,
                                "fromResultIds": ["low"], "toResultId": "high"}]  # the gate only looks for a non-empty list
@@ -152,7 +156,8 @@ def area_b_revocation():
     with temp_repo() as repo:
         m = _synced_manifest(repo)
         got = m["contentVersion"]
-        m["emergencyRevocations"] = m.get("emergencyRevocations", []) + [{
+        # Replace the published list: sync sorts it, so appending to unknown entries would look like a reorder.
+        m["emergencyRevocations"] = [{
             "contentType": "prescribing", "contentId": "zzz-test-item", "action": "disable", "reason": "Safety",
             "affectedVersions": {"minimum": "0.0.1", "maximum": "0.0.1"}}]
         _rewrite(repo, m)

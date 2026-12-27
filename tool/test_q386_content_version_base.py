@@ -33,17 +33,23 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp) / "r"
         shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns(".git", "graphify-out", "__pycache__"))
+        mpath = repo / "manifest.json"
+        # Fix the version, revocations and update policy in the copy, so the cases do not depend on what is published.
+        m = json.loads(mpath.read_text(encoding="utf-8"))
+        m.update(contentVersion="0.1.5", emergencyRevocations=[])
+        m.pop("updatePolicy", None)
+        mpath.write_text(dump(m), encoding="utf-8")
+        code, out = sync(repo, "--write")  # restores the generator's key order
+        assert code == 0, out
         git(repo, "init", "-q")
         git(repo, "add", "-A")
         git(repo, "commit", "-q", "-m", "base")
         git(repo, "branch", "-M", "main")
-        mpath = repo / "manifest.json"
         rpath = repo / REF_FILE
         base_text = mpath.read_text(encoding="utf-8")
         ref_text = rpath.read_bytes()
         base = json.loads(base_text)
         major, minor, patch = (int(p) for p in base["contentVersion"].split("."))
-        assert patch >= 1, "need a patch number above 0 to build a lower version"
         cur = base["contentVersion"]
 
         def check(*extra):
