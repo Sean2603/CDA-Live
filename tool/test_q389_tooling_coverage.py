@@ -196,7 +196,7 @@ def area_d():
             return {"status": "active", "regimens": [{"label": "A", "ageGroup": "adult", "components": [{"medicationId": med}]}]}
 
         good_med = {"status": "active", "indications": [{"regimens": [
-            {"prescribingPathwayId": "p1", "prescribingChoiceLabel": "A", "ageGroup": "adult"}]}]}
+            {"prescribingPathwayId": "p1", "prescribingChoiceLabel": "A", "ageGroup": "adult", "population": "A"}]}]}
         assert links({"m1": good_med}, {"p1": pathway("m1")}) == [], "valid link pair must pass"
         errs = links({}, {"p1": pathway("ghost")})
         assert any("does not resolve" in e for e in errs), f"missing medication id must be refused: {errs}"

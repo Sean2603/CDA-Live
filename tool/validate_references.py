@@ -158,7 +158,7 @@ def main() -> int:
 
     cited_ids = set()
     strict_cited_ids = set()
-    for folder in ("assessments", "guidelines", "procedures", "scoring_tools", "blood_panels", "medications", "prescribing", "shared_learning"):
+    for folder in ("assessments", "guidelines", "procedures", "scoring_tools", "blood_panels", "medications", "prescribing", "shared_learning", "clinical_notices"):
         scan = (ROOT / folder).rglob("*.json") if folder == "prescribing" else (ROOT / folder).glob("*.json")
         for content_path in sorted(scan):
             document = load_json(content_path)
@@ -167,7 +167,8 @@ def main() -> int:
             validation = document.get("clinicalValidation", {})
             # A withdrawal must not be blocked by its own citations; a live
             # document citing the same reference still adds it here.
-            if validation.get("validated") is True and document.get("status") != "withdrawn":
+            # A notice has no draft state: whatever is in the file is published.
+            if folder == "clinical_notices" or (validation.get("validated") is True and document.get("status") != "withdrawn"):
                 strict_cited_ids.update(item_ids)
 
     missing = sorted(cited_ids - set(by_id))

@@ -345,6 +345,21 @@ def _validate_scoring_active_when(value: dict, source_path: Path, errors: list[s
         if item.get("id") in controllers:
             errors.append(f"{label}: criterion {item.get('id')!r} is itself a controller, so it must not be conditional.")
 
+def _validate_scoring_optional_criteria(value: dict, source_path: Path, errors: list[str]) -> None:
+    # The app applies an alternate mode only when every criterion it lists is unanswered; otherwise the lower
+    # sum is scored on the main bands and reads as lower risk. So: one optional criterion at most, with a mode
+    # listing exactly that one. Retired tools are exempt so withdrawal is never blocked.
+    if value.get("status") in {"withdrawn","superseded"}:
+        return
+    optional_ids = [item.get("id") for item in value.get("criteria",[]) if isinstance(item,dict) and item.get("required") is False]
+    if len(optional_ids) > 1:
+        errors.append(f"{source_path}:criteria: only one criterion may be optional (required: false), found {', '.join(repr(i) for i in optional_ids)}.")
+    elif optional_ids and not any(
+        mode.get("whenOmittedCriterionIds") == optional_ids
+        for mode in value.get("alternateModes",[]) if isinstance(mode,dict)
+    ):
+        errors.append(f"{source_path}:criteria[{optional_ids[0]!r}]: optional criterion (required: false) needs an alternate mode whose whenOmittedCriterionIds is exactly that criterion.")
+
 def _validate_scoring_escalations(value: dict, source_path: Path, errors: list[str]) -> None:
     # Mirrors ClinicalContentValidator.validateScoringTool in the app, which
     # rejects the whole pack for an escalation it could not apply safely.
@@ -576,6 +591,7 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
         if kind == "scoring-tool":
             _validate_scoring_escalations(value,path,errors)
             _validate_scoring_active_when(value,path,errors)
+            _validate_scoring_optional_criteria(value,path,errors)
             validate_result_bands(value,path,errors)
         missing = sorted(document_reference_ids(kind,value)-known_reference_ids)
         if missing:
@@ -627,6 +643,35 @@ def prescribing_regimen_errors(path: Path, value: dict, errors: list[str]) -> No
         if isinstance(components,list) and len(components) > 1 and "relationship" not in regimen:
             errors.append(f"{label}: regimens[{index}] has {len(components)} components and must state relationship (AND or OR) explicitly.")
 
+DOSE_FIELDS = ("dose", "route", "frequency", "duration", "qualifier")
+# What JavaScript's String.trim() strips; str.strip() differs (U+FEFF, U+0085, U+001C-001F).
+JS_WHITESPACE = "\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+
+
+def _normalised(value) -> str:
+    return "" if value is None else str(value).strip(JS_WHITESPACE).lower()
+
+
+def dose_differences(pathway: dict, medication_id: str, regimen: dict) -> list[str]:
+    """Fields in which a medication regimen disagrees with its pathway choice; mirrors CDM doseMismatches."""
+    choice_label = _normalised(regimen.get("prescribingChoiceLabel"))
+    found = []
+    for choice in pathway.get("regimens",[]):
+        if _normalised(choice.get("label")) != choice_label:
+            continue
+        for component in choice.get("components",[]):
+            if component.get("medicationId") != medication_id:
+                continue
+            # The regimen's population is the choice label.
+            fields = [] if _normalised(regimen.get("population")) == choice_label else ["population"]
+            fields += [f for f in DOSE_FIELDS if _normalised(regimen.get(f)) != _normalised(component.get(f))]
+            if _normalised(regimen.get("ageGroup")) != _normalised(choice.get("ageGroup")):
+                fields.append("age group")
+            found.append(fields)
+    # A regimen matching any component of its medication and choice is in step.
+    return min(found, key=len, default=[])
+
+
 def validate_cross_links(documents_by_kind: dict[str,dict[str,dict]], errors: list[str]) -> None:
     medications = documents_by_kind["medication"]
     prescribing = documents_by_kind["prescribing"]
@@ -664,6 +709,10 @@ def validate_cross_links(documents_by_kind: dict[str,dict[str,dict]], errors: li
                     # The app rejects the whole pack for a link to a withdrawn or superseded pathway.
                     errors.append(f"medications/{medication_id}: prescribingPathwayId {pathway_id!r} is {pathway.get('status')}.")
                     continue
+                # After the withdrawn/superseded skip, so a retired pathway's doses never block its withdrawal.
+                differing = dose_differences(pathway, medication_id, regimen)
+                if differing:
+                    errors.append(f"medications/{medication_id}: does not match {pathway_id} choice {choice_label!r}: {', '.join(differing)} differ.")
                 matches = [choice for choice in pathway.get("regimens",[]) if choice.get("label") == choice_label]
                 if not matches:
                     errors.append(f"medications/{medication_id}: prescribingChoiceLabel {choice_label!r} does not exist in {pathway_id}.")

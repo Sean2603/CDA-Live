@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-27 — Linked doses, notice citations and optional scoring criteria (tooling, safety)
+
+- `validate_content.py` refuses a medication regimen whose dose, route, frequency, duration, qualifier, age group or population disagrees with its linked prescribing pathway choice. Case and surrounding space are ignored.
+- `validate_references.py --strict` now covers clinical notices: a cited reference that is withdrawn, superseded, unverified or unavailable fails, and one with its review due only warns.
+- `validate_content.py` refuses a scoring tool with more than one optional criterion (`required: false`), or with one optional criterion and no alternate mode whose `whenOmittedCriterionIds` is exactly that criterion. The app applies a mode only when every listed criterion is unanswered, so it would otherwise band the lower total on the main bands. Withdrawn and superseded tools are exempt.
+- New tests `tool/test_q592_dose_match.py`, `tool/test_q603_notice_citations.py` and `tool/test_q613_optional_criteria.py`.
+- No schema, content or `manifest.json` change.
+- Bumped CDA from `0.2.20` to `0.2.21`.
+
 ## 2026-12-27 — Attachment citations in the reference check (tooling, safety)
 
 - `validate_references.py` now counts an attachment's `referenceId` as a citation. A withdrawn, superseded, unverified or unavailable reference cited only by an attachment fails `--strict`, and an unknown id is refused.
