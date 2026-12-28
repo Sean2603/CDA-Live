@@ -81,6 +81,7 @@ python tool/verify_manifest_signature.py
 - `validate_references.py`: checks that every cited reference exists and is current, including citations in clinical notices. CI runs it with `--strict`, which does not require currency for citations made only by withdrawn items.
 - `validate_manifest_safety.py`: checks the manifest's update policy and emergency revocation controls.
 - `sync_manifest.py --check`: checks that the manifest matches the content on disk.
+- Emergency revocation pull requests (`emergency_scope.py`): a branch named by CDM that changes only the manifest's revocations. Problems in files it does not change are warnings, and manifest hashes are not compared with disk (a mismatch or missing file only warns); every other pull request blocks on them.
 - CI only: `check_revocation_amendments.py` compares a pull request's manifest with the base and refuses a dropped emergency revocation, a narrowed window or a weakened action.
 - CI only: `validate_remote_engines.py` runs the remote-engine parity cases for scoring tools and blood calculations.
 
@@ -115,4 +116,4 @@ Fields with limited or no display (the schema descriptions say the same where no
 
 ## Changelog
 
-Repository version: 0.2.20. Changes to schemas, tools or the repository structure are recorded in `CHANGELOG.md`.
+Repository version: 0.2.23. Changes to schemas, tools or the repository structure are recorded in `CHANGELOG.md`.

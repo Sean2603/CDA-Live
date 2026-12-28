@@ -25,6 +25,9 @@ jobs:
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       PYTHONDONTWRITEBYTECODE: "1"
+      # Read by tool/emergency_scope.py; a fork's branch name never counts as an emergency branch.
+      CDA_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      CDA_PR_HEAD_REF: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref || '' }}
     steps:
       - name: Checkout base (trusted tooling)
         id: base
@@ -85,12 +88,12 @@ jobs:
       - name: Schemas, semantic validation, attachments, SHA-256 of attachments, version increases
         id: content
         working-directory: candidate
-        run: python -I -B tool/validate_content.py --base-ref "$BASE_SHA"
+        run: python -I -B tool/emergency_scope.py ../trusted tool/validate_content.py --base-ref "$BASE_SHA"
 
       - name: Content references
         id: references
         working-directory: candidate
-        run: python -I -B tool/validate_references.py --strict
+        run: python -I -B tool/emergency_scope.py ../trusted tool/validate_references.py --strict
 
       - name: Revocation integrity and update policy
         id: safety
@@ -117,12 +120,12 @@ jobs:
         working-directory: candidate
         run: |
           set -eu
-          for t in tool/test_*.py; do python -I -B "$t"; done
+          for t in tool/test_*.py; do python -I -B tool/emergency_scope.py ../trusted "$t"; done
 
       - name: Remote engine parity cases
         id: remote_engines
         working-directory: candidate
-        run: python -I -B tool/validate_remote_engines.py
+        run: python -I -B tool/emergency_scope.py ../trusted tool/validate_remote_engines.py
 
       - name: Validators changed nothing
         id: clean

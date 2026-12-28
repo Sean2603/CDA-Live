@@ -23,6 +23,7 @@ with tempfile.TemporaryDirectory() as temp:
             (root / folder / "item.json").write_text(json.dumps(document), encoding="utf-8")
     (root / "references" / "item.json").rename(root / "references" / "references.json")
     script = shutil.copy(REPO / "tool" / "generate_reference_usage.py", root / "tool")
+    shutil.copy(REPO / "tool" / "emergency_scope.py", root / "tool")
     subprocess.run([sys.executable, "-B", script], check=True, capture_output=True)
     output = json.loads((root / "reference-usage.json").read_text(encoding="utf-8"))
 

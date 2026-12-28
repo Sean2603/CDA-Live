@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-28 — Emergency revocations block only on changed files (tooling, safety, contract)
+
+- New `tool/emergency_scope.py`. A change is an emergency revocation only on a `content-review/emergency-revocation-<timestamp>` branch that changes `manifest.json` (and its signature) alone, where only `emergencyRevocations`, `contentVersion` and `updatedAt` differ. Every other change is checked as before.
+- For an emergency revocation, `sync_manifest.py` keeps every existing manifest entry instead of rebuilding it from disk, and `generate_reference_usage.py` leaves `reference-usage.json` as it is.
+- In the pull request check, content, reference, tooling test and remote engine failures that are unrelated to the revocation are warnings. Manifest safety, revocation amendments, the manifest signature and publication paths still block. Manifest hashes are not compared with disk in an emergency: `sync_manifest.py --check` keeps the existing entries, and a hash mismatch or missing file only warns. The pull request cannot change those entries, because they must equal the base.
+- New test `tool/test_q653_emergency_scope.py`.
+- No schema, content or `manifest.json` change.
+- Bumped CDA from `0.2.22` to `0.2.23`.
+
+## 2026-12-28 — Notice citations in reference usage (tooling, contract)
+
+- `generate_reference_usage.py` now lists references cited by a clinical notice's image or attachment `referenceId`, per notice and at file level. Such entries have type `clinical-notice`.
+- New test `tool/test_q654_notice_reference_usage.py`.
+- No schema, content or `manifest.json` change. `reference-usage.json` is not regenerated here.
+- Bumped CDA from `0.2.21` to `0.2.22`.
+
 ## 2026-12-27 — Linked doses, notice citations and optional scoring criteria (tooling, safety)
 
 - `validate_content.py` refuses a medication regimen whose dose, route, frequency, duration, qualifier, age group or population disagrees with its linked prescribing pathway choice. Case and surrounding space are ignored.

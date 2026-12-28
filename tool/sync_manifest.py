@@ -4,11 +4,15 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from collections.abc import Iterator
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.dont_write_bytecode = True  # CDM runs this without -B; a __pycache__ would count as a changed file
+sys.path.insert(0, str(ROOT / "tool"))  # -I leaves the script folder off the path
+from emergency_scope import emergency_base
 MANIFEST_PATH = ROOT / "manifest.json"
 REFERENCES_PATH = ROOT / "references" / "references.json"
 CATEGORIES_PATH = ROOT / "categories" / "assessment-categories.json"
@@ -550,6 +554,18 @@ def build_manifest(current: dict) -> tuple[dict, bool]:
     return generated, semantic_changed
 
 
+def emergency_manifest(current: dict) -> tuple[dict, bool]:
+    """An emergency revocation changes no content, so every existing entry is kept, never rebuilt from disk:
+    a broken or missing file elsewhere must not stop it, drop an item or alter one."""
+    kept = {**current, "emergencyRevocations": canonical_revocations(current.get("emergencyRevocations"))}
+    try:
+        if build_manifest(current)[0] != kept:
+            print("WARNING: content on disk differs from manifest.json; existing entries are kept.", file=sys.stderr)
+    except (Exception, SystemExit) as exc:
+        print(f"WARNING: existing manifest entries are kept; content could not be read: {exc}", file=sys.stderr)
+    return kept, False
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Deterministically generate or verify manifest.json."
@@ -563,7 +579,8 @@ def main() -> None:
         parser.error("--base-ref is only used with --check")
 
     current = load_json(MANIFEST_PATH)
-    generated, semantic_changed = build_manifest(current)
+    build = emergency_manifest if emergency_base(ROOT) else build_manifest
+    generated, semantic_changed = build(current)
     expected = render_json(generated)
     actual = MANIFEST_PATH.read_text(encoding="utf-8")
     if not args.write:
