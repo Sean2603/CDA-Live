@@ -529,6 +529,16 @@ def prescribing_folder_errors(path: Path, value: dict, directory: Path, errors: 
         errors.append(f"{label}: conditionId must be a lowercase stable ID.")
 
 
+def _validate_serious_cautions(value: dict, source_path: Path, errors: list[str]) -> None:
+    # The app marks a caution only on an exact match of trimmed text, so an orphan entry would silently mark nothing.
+    serious, cautions = value.get("seriousCautions"), value.get("cautions")
+    if not isinstance(serious,list) or not isinstance(cautions,list):
+        return
+    known = {item.strip(JS_WHITESPACE) for item in cautions if isinstance(item,str)}
+    for index, item in enumerate(serious):
+        if isinstance(item,str) and item.strip(JS_WHITESPACE) not in known:
+            errors.append(f"{source_path}:seriousCautions[{index}]: {item!r} does not match any cautions entry.")
+
 def validate_collection(kind: str, settings: dict, known_reference_ids: set[str],
                         known_category_ids: set[str], errors: list[str]) -> dict[str,dict]:
     schema = load_json(settings["schema"],errors)
@@ -586,6 +596,8 @@ def validate_collection(kind: str, settings: dict, known_reference_ids: set[str]
                 errors.append(f"{path}: unknown category IDs: {', '.join(unknown)}.")
         _validate_attachments(kind,value,path,known_reference_ids,errors)
         _validate_prominent_resources(value,path,errors)
+        if kind == "medication":
+            _validate_serious_cautions(value,path,errors)
         if kind == "procedure":
             _validate_procedure_step_images(value,path,errors)
         if kind == "scoring-tool":

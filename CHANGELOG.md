@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 — Medication interaction severity and serious cautions (schema, safety, contract)
+
+- `schema/medication-schema.json`: an interaction `severity` must be `severe`, `moderate` or null. Other text was accepted before.
+- New optional medication field `seriousCautions`: each entry must match a `cautions` entry, ignoring surrounding space. `validate_content.py` refuses one that does not.
+- New test `tool/test_q362_medication_marks.py`.
+- No content or `minimumAppVersion` change. No medication is published, so nothing existing is affected.
+- Bumped CDA from `0.2.23` to `0.2.24`.
+
 ## 2026-12-28 — Emergency revocations block only on changed files (tooling, safety, contract)
 
 - New `tool/emergency_scope.py`. A change is an emergency revocation only on a `content-review/emergency-revocation-<timestamp>` branch that changes `manifest.json` (and its signature) alone, where only `emergencyRevocations`, `contentVersion` and `updatedAt` differ. Every other change is checked as before.

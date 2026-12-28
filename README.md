@@ -77,7 +77,7 @@ python tool/sync_manifest.py --check
 python tool/verify_manifest_signature.py
 ```
 
-- `validate_content.py`: checks every item against its schema, plus attachment and cross-reference rules, including that linked medication and prescribing doses agree. It also refuses a scoring tool with more than one optional criterion, or with one that has no alternate mode omitting exactly that criterion.
+- `validate_content.py`: checks every item against its schema, plus attachment and cross-reference rules, including that linked medication and prescribing doses agree. A medication interaction `severity` must be `severe`, `moderate` or null, and each entry in the optional `seriousCautions` list must match one of the medication's `cautions`. It also refuses a scoring tool with more than one optional criterion, or with one that has no alternate mode omitting exactly that criterion.
 - `validate_references.py`: checks that every cited reference exists and is current, including citations in clinical notices. CI runs it with `--strict`, which does not require currency for citations made only by withdrawn items.
 - `validate_manifest_safety.py`: checks the manifest's update policy and emergency revocation controls.
 - `sync_manifest.py --check`: checks that the manifest matches the content on disk.
@@ -116,4 +116,4 @@ Fields with limited or no display (the schema descriptions say the same where no
 
 ## Changelog
 
-Repository version: 0.2.23. Changes to schemas, tools or the repository structure are recorded in `CHANGELOG.md`.
+Repository version: 0.2.24. Changes to schemas, tools or the repository structure are recorded in `CHANGELOG.md`.

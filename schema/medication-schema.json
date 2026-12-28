@@ -109,6 +109,10 @@
     "cautions": {
       "$ref": "#/$defs/stringList"
     },
+    "seriousCautions": {
+      "$ref": "#/$defs/stringList",
+      "description": "Optional. Cautions a clinician ticked as serious; the App shows them first and marked. Each entry must match a cautions entry, ignoring surrounding space."
+    },
     "interactions": {
       "type": "array",
       "items": {
@@ -189,9 +193,10 @@
           "minLength": 1
         },
         "severity": {
-          "type": [
-            "string",
-            "null"
+          "enum": [
+            "severe",
+            "moderate",
+            null
           ]
         },
         "evidence": {
