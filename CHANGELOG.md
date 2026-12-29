@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 — Checks on pushes to main (tooling, safety, contract)
+
+- New workflow `.github/workflows/validate-on-main-push.yml` ("Check main after push") runs the validators, tool tests and remote engine parity cases on every push to `main`. Direct pushes previously ran no checks.
+- It only reports a failed run; it blocks nothing. The pull request workflow is unchanged.
+- No schema, content or `manifest.json` change.
+- Bumped CDA from `0.2.25` to `0.2.26`.
+
 ## 2026-12-29 — Recovery records check narrowed (tooling)
 
 - The pull request "Recovery records" step in `.github/workflows/validate-clinical-content.yml` now refuses only reserved root paths: `recovery/`, or `recovery-records` / `recovery_records` (optionally `emergency-` prefixed), as a folder or `.json` file, in any case. It previously refused any tracked filename containing "recover".

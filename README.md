@@ -84,6 +84,7 @@ python tool/verify_manifest_signature.py
 - Emergency revocation pull requests (`emergency_scope.py`): a branch named by CDM that changes only the manifest's revocations. Problems in files it does not change are warnings, and manifest hashes are not compared with disk (a mismatch or missing file only warns); every other pull request blocks on them.
 - CI only: `check_revocation_amendments.py` compares a pull request's manifest with the base and refuses a dropped emergency revocation, a narrowed window or a weakened action.
 - CI only: `validate_remote_engines.py` runs the remote-engine parity cases for scoring tools and blood calculations.
+- After a push to `main` (`validate-on-main-push.yml`): the validators, tool tests and parity cases run on the pushed commit, comparing with `main` before the push. It reports a failed run and blocks nothing. Emergency revocations are not scoped here: any error on `main` fails the run. A green run does not clear an earlier red one, because each run compares only with `main` before its own push.
 
 ## Known App read behaviour
 
