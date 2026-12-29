@@ -116,4 +116,4 @@ Fields with limited or no display (the schema descriptions say the same where no
 
 ## Changelog
 
-Repository version: 0.2.24. Changes to schemas, tools or the repository structure are recorded in `CHANGELOG.md`.
+Repository version: 0.2.25. Changes to schemas, tools or the repository structure are recorded in `CHANGELOG.md`.

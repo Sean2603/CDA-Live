@@ -72,8 +72,9 @@ jobs:
         id: recovery
         working-directory: candidate
         run: |
-          # No recovery-record format is defined in CDA yet, so any such file fails closed (see report).
-          if git ls-files | grep -i 'recover'; then
+          # Reserved record paths: recovery/ or (emergency-)recovery-records at the root. CDM keeps its records in its
+          # own database and no format is defined here, so any file at these paths fails closed.
+          if git ls-files | grep -iE '^"?(recovery/|(emergency-)?recovery[-_]records(/|\.json"?$))'; then
             echo "Recovery records exist but no binding rule is defined; refusing."; exit 1
           fi
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 — Recovery records check narrowed (tooling)
+
+- The pull request "Recovery records" step in `.github/workflows/validate-clinical-content.yml` now refuses only reserved root paths: `recovery/`, or `recovery-records` / `recovery_records` (optionally `emergency-` prefixed), as a folder or `.json` file, in any case. It previously refused any tracked filename containing "recover".
+- New test `tool/test_q674_recovery_records.py`.
+- No schema, content or `manifest.json` change.
+- Bumped CDA from `0.2.24` to `0.2.25`.
+
 ## 2026-12-28 — Medication interaction severity and serious cautions (schema, safety, contract)
 
 - `schema/medication-schema.json`: an interaction `severity` must be `severe`, `moderate` or null. Other text was accepted before.
